@@ -142,6 +142,8 @@
     this.master = masterGain;
     this.zoneBuffers = {};   // zone index -> Promise<AudioBuffer>
     this.voices = [];        // {source, gain}
+    this.decodedCount = 0;   // zones settled (decoded OK or failed)
+    this.decodedFail = 0;    // zones whose decode failed
   }
   PianoSampler.prototype.findZone = function (pitch) {
     var zones = this.preset.zones, best = null, bestDist = Infinity;
@@ -167,6 +169,10 @@
       var zone = self.preset.zones[zoneIdx];
       var ab = base64ToArrayBuffer(zone.file);
       self.zoneBuffers[zoneIdx] = self.ctx.decodeAudioData(ab.slice(0));
+      // Count settlements so the app can show real load progress (x/20)
+      // and tell a decode failure apart from a slow decode.
+      self.zoneBuffers[zoneIdx].then(function () { self.decodedCount++; },
+        function () { self.decodedCount++; self.decodedFail++; });
     }
     return self.zoneBuffers[zoneIdx];
   };
@@ -297,6 +303,43 @@
     this._ensureContext();
     if (!this.sampler) return Promise.resolve();
     return this.sampler.preloadAll();
+  };
+  MidiPlayer.prototype.getDecodedZones = function () {
+    return this.sampler ? this.sampler.decodedCount : 0;
+  };
+  MidiPlayer.prototype.getFailedZones = function () {
+    return this.sampler ? this.sampler.decodedFail : 0;
+  };
+  MidiPlayer.prototype.getTotalZones = function () {
+    return this.sampler ? this.sampler.preset.zones.length : 0;
+  };
+  MidiPlayer.prototype.getAudioState = function () {
+    return this.ctx ? this.ctx.state : 'no audio yet';
+  };
+  // Play a plain beep (no piano samples involved) through the same output
+  // chain. If this is heard but the hymns stay silent, the phone's sound
+  // works and the problem is the piano sounds; if this is silent too, the
+  // phone's sound output (mute/volume) is the problem.
+  MidiPlayer.prototype.testSound = function () {
+    this._ensureContext();
+    var self = this;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    var t = this.ctx.currentTime + 0.05;
+    [440, 554.37].forEach(function (freq, i) {
+      var osc = self.ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      var g = self.ctx.createGain();
+      var start = t + i * 0.4;
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(0.5, start + 0.02);
+      g.gain.setTargetAtTime(0.0001, start + 0.3, 0.05);
+      osc.connect(g);
+      g.connect(self.master);
+      osc.start(start);
+      osc.stop(start + 0.7);
+    });
+    return true;
   };
   MidiPlayer.prototype.getDuration = function () {
     return this.song ? this.song.duration : 0;
