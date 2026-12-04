@@ -1,0 +1,808 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+  background: #f5f7fa;
+  color: #1a1a2e;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* HOME SCREEN */
+#homeScreen {
+  min-height: 100vh;
+  padding: 20px 16px 80px 16px;
+  background: #f5f7fa;
+  transition: background 0.3s ease;
+}
+
+/* MENU BUTTON - FIXED */
+.menuBtn {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 100;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #2e7d32;
+  color: white;
+  font-size: 28px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.menuBtn:active {
+  transform: scale(0.95);
+  background: #1b5e20;
+}
+
+/* SIDE MENU - IMPROVED */
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: -280px;
+  width: 280px;
+  height: 100%;
+  background: white;
+  border-radius: 0 20px 20px 0;
+  padding: 20px 12px;
+  z-index: 1000;
+  box-shadow: 4px 4px 20px rgba(0,0,0,0.3);
+  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+}
+
+.side-menu.active {
+  left: 0;
+}
+
+.menuItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  padding: 14px 16px;
+  text-align: left;
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.menuItem:active {
+  transform: scale(0.98);
+  background: #1b5e20;
+}
+
+/* APP TITLE */
+h1 {
+  margin: 0 0 20px 0;
+  padding: 20px 16px;
+  text-align: center;
+  color: white;
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #1b5e20, #2e7d32);
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* INPUTS */
+input {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 2px solid #2e7d32;
+  border-radius: 28px;
+  font-size: 16px;
+  outline: none;
+  background: white;
+  color: #1a1a2e;
+  transition: all 0.2s;
+}
+
+input:focus {
+  border-color: #ffd700;
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+}
+
+#jumpInput {
+  width: calc(100% - 80px);
+  display: inline-block;
+  margin-right: 8px;
+}
+
+/* ALL BUTTONS */
+button {
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 28px;
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+/* HYMN LIST */
+#hymnList {
+  margin-top: 20px;
+  padding-bottom: 20px;
+}
+
+.hymn-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: white;
+  border-radius: 20px;
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.hymn-card:active {
+  transform: scale(0.99);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.hymn-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+/* GREEN CIRCLE NUMBER */
+#hymnList h2 {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  margin: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+#hymnList p {
+  margin: 0;
+  color: #1a1a2e;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  flex: 1;
+}
+
+/* CLICKABLE HEART */
+.heartBtn {
+  background: transparent;
+  box-shadow: none;
+  color: #e91e63;
+  font-size: 32px;
+  padding: 8px;
+  width: 52px;
+  min-width: 52px;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.heartBtn:active {
+  transform: scale(1.1);
+  background: transparent;
+}
+
+/* HYMN DETAIL SCREEN */
+#hymnScreen {
+  min-height: 100vh;
+  padding: 20px 20px 40px 20px;
+  background: #fafaf5;
+  color: #1a1a2e;
+}
+
+#hymnScreen button {
+  background: #2e7d32;
+  color: white;
+  margin: 8px 6px 16px 0;
+  padding: 12px 20px;
+}
+
+#hymnScreen > button:first-child {
+  background: #555;
+  margin-bottom: 20px;
+}
+
+#hymnNumber {
+  color: #2e7d32;
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+
+#hymnTitle {
+  color: #1a1a2e;
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 1.3;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #2e7d32;
+}
+
+#hymnLyrics {
+  color: #2a2a3e;
+  white-space: pre-wrap;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.8;
+  font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+  background: rgba(46, 125, 50, 0.05);
+  padding: 20px;
+  border-radius: 20px;
+  margin: 16px 0;
+}
+
+/* DARK MODE */
+body.dark {
+  background: #121212;
+  color: #e0e0e0;
+}
+
+body.dark #homeScreen {
+  background: #121212;
+}
+
+body.dark h1 {
+  background: linear-gradient(135deg, #0d2e12, #1b5e20);
+}
+
+body.dark input {
+  background: #2a2a2a;
+  color: #e0e0e0;
+  border-color: #2e7d32;
+}
+
+body.dark .hymn-card {
+  background: #1e1e1e;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+body.dark #hymnList p {
+  color: #e0e0e0;
+}
+
+body.dark #hymnScreen {
+  background: #121212;
+  color: #e0e0e0;
+}
+
+body.dark #hymnTitle {
+  color: #ffd700;
+  border-bottom-color: #ffd700;
+}
+
+body.dark #hymnLyrics {
+  color: #d0d0d0;
+  background: rgba(46, 125, 50, 0.1);
+}
+
+body.dark .side-menu {
+  background: #1e1e1e;
+  box-shadow: 4px 4px 20px rgba(0,0,0,0.5);
+}
+
+/* BACK BUTTON OVERLAY FOR MENU CLOSE */
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+  display: none;
+}
+
+.menu-overlay.active {
+  display: block;
+}
+
+/* SMALL PHONES */
+@media (max-width: 480px) {
+  #homeScreen {
+    padding: 16px 12px 80px 12px;
+  }
+  
+  h1 {
+    font-size: 24px;
+    padding: 16px;
+  }
+  
+  input {
+    font-size: 14px;
+    padding: 12px 14px;
+  }
+  
+  button {
+    font-size: 14px;
+    padding: 12px 18px;
+  }
+  
+  #hymnList p {
+    font-size: 15px;
+  }
+  
+  #hymnLyrics {
+    font-size: 16px;
+    padding: 16px;
+  }
+  
+  #hymnTitle {
+    font-size: 20px;
+  }
+  
+  #hymnNumber {
+    font-size: 24px;
+  }
+  
+  .hymn-card h2 {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    font-size: 20px;
+  }
+  
+  .heartBtn {
+    font-size: 28px;
+    width: 44px;
+  }
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hymn-card {
+  animation: fadeIn 0.3s ease;
+}
+/* ========== AUDIO PLAYER STYLES (ADD THIS SECTION) ========== */
+
+/* Audio Player Wrapper */
+.audio-player-wrapper {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 15px 0 24px 0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(46, 125, 50, 0.2);
+  transition: all 0.3s ease;
+}
+
+body.dark .audio-player-wrapper {
+  background: #1e1e1e;
+  border-color: rgba(46, 125, 50, 0.3);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Audio Status Message */
+.audio-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #fff3e0;
+  border-left: 4px solid #e6a017;
+  padding: 12px 16px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #8b6914;
+  transition: all 0.3s ease;
+}
+
+body.dark .audio-status {
+  background: #2a2a1a;
+  color: #d4a017;
+}
+
+.audio-status.success {
+  border-left-color: #2e7d32;
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+body.dark .audio-status.success {
+  background: #1a2a1a;
+  color: #4caf50;
+}
+
+.status-icon {
+  font-size: 18px;
+}
+
+.status-text {
+  font-weight: 500;
+}
+
+/* Audio Controls Row */
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Play and Download Buttons */
+.play-btn, .download-btn {
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  border: none;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.play-btn:hover:not(:disabled), .download-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.4);
+  background: linear-gradient(135deg, #3e9142, #2e7d32);
+}
+
+.play-btn:active:not(:disabled), .download-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.play-btn:disabled, .download-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+body.dark .play-btn, body.dark .download-btn {
+  background: linear-gradient(135deg, #1b5e20, #0d2e12);
+}
+
+body.dark .play-btn:hover:not(:disabled), body.dark .download-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+}
+
+.play-icon, .download-icon {
+  font-size: 14px;
+}
+
+/* Progress Container */
+.progress-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 180px;
+}
+
+.time-current, .time-duration {
+  font-size: 13px;
+  font-weight: 500;
+  color: #555;
+  font-family: monospace;
+  min-width: 45px;
+}
+
+body.dark .time-current, body.dark .time-duration {
+  color: #aaa;
+}
+
+/* Progress Bar */
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 10px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: height 0.2s;
+}
+
+.progress-bar:hover {
+  height: 8px;
+}
+
+body.dark .progress-bar {
+  background: #333;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2e7d32, #4caf50);
+  border-radius: 10px;
+  transition: width 0.1s linear;
+}
+
+/* Hide default audio element */
+#hymnAudio {
+  display: none;
+}
+
+/* Responsive: Stack on small phones */
+@media (max-width: 550px) {
+  .audio-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .progress-container {
+    order: 1;
+    width: 100%;
+  }
+  
+  .play-btn, .download-btn {
+    justify-content: center;
+    width: 100%;
+  }
+  
+  .play-btn {
+    order: 2;
+  }
+  
+  .download-btn {
+    order: 3;
+  }
+}
+/* ========== POLISHED AUDIO PLAYER STYLES ========== */
+#audioPlayerContainer {
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #f0f4f0, #e8ece8);
+  border-radius: 28px;
+  padding: 20px;
+  margin: 20px 0;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  animation: fadeIn 0.3s ease;
+}
+
+#playPauseBtn {
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  border: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  transition: transform 0.2s, box-shadow 0.2s;
+  margin: 0;
+}
+
+#playPauseBtn:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.4);
+}
+
+#playPauseBtn:active {
+  transform: scale(0.95);
+}
+
+#playPauseBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#downloadAudioBtn {
+  background: #555;
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+#downloadAudioBtn:hover:not(:disabled) {
+  transform: scale(1.05);
+  background: #2e7d32;
+}
+
+#downloadAudioBtn:active {
+  transform: scale(0.95);
+}
+
+#downloadAudioBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.progress-bar-container {
+  flex: 1;
+  min-width: 200px;
+}
+
+.time-display {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #555;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #ddd;
+  border-radius: 10px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.progress-bar:hover {
+  height: 8px;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #2e7d32, #4caf50);
+  border-radius: 10px;
+  transition: width 0.05s linear;
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.volume-icon {
+  font-size: 14px;
+  color: #555;
+}
+
+#volumeSlider {
+  width: 120px;
+  height: 4px;
+  -webkit-appearance: none;
+  background: #ddd;
+  border-radius: 2px;
+  outline: none;
+  margin: 0;
+}
+
+#volumeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #2e7d32;
+  cursor: pointer;
+}
+
+.volume-percent {
+  font-size: 12px;
+  color: #555;
+  min-width: 40px;
+}
+
+/* Audio Status Message */
+.audio-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #fff3e0;
+  border-left: 4px solid #e6a017;
+  padding: 10px 16px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: #8b6914;
+}
+
+.audio-status.success {
+  border-left-color: #2e7d32;
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.status-icon {
+  font-size: 16px;
+}
+
+.status-text {
+  flex: 1;
+}
+
+/* Dark mode support */
+body.dark #audioPlayerContainer {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+}
+
+body.dark .audio-status {
+  background: #2a2a1a;
+  color: #d4a017;
+  border-left-color: #d4a017;
+}
+
+body.dark .audio-status.success {
+  border-left-color: #4caf50;
+  background: #1a2a1a;
+  color: #4caf50;
+}
+
+body.dark .time-display {
+  color: #aaa;
+}
+
+body.dark .progress-bar {
+  background: #333;
+}
+
+body.dark .volume-icon,
+body.dark .volume-percent {
+  color: #aaa;
+}
+
+body.dark #volumeSlider {
+  background: #333;
+}
+
+@media (max-width: 480px) {
+  #playPauseBtn {
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+  }
+  
+  #downloadAudioBtn {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+  
+  .progress-bar-container {
+    min-width: 150px;
+  }
+  
+  #volumeSlider {
+    width: 100px;
+  }
+}
