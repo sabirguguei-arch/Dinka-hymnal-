@@ -22,6 +22,7 @@ import urllib.request
 
 BASE_URL = ("https://raw.githubusercontent.com/frazras/SDA-Hymnal-Old-and-New"
             "/master/www/media/midi")
+# NOTE: the source repo default branch is "master", not "main".
 REMAPPED = {552: 349, 557: 240}
 EXPECTED_VERIFIED = 687
 
