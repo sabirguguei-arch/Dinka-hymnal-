@@ -282,6 +282,12 @@
     comp.release.value = 0.25;
     this.master.connect(comp);
     comp.connect(this.ctx.destination);
+    // Level meter tap: lets the diagnostics show whether the piano is
+    // actually producing signal (does not change the sound path).
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 2048;
+    this.master.connect(this.analyser);
+    this._levelData = new Float32Array(this.analyser.fftSize);
     if (!this._preset) {
       if (typeof _tone_0000_FluidR3_GM_sf2_file === 'undefined') {
         throw new Error('Piano sound data is missing');
@@ -289,6 +295,17 @@
       this._preset = _tone_0000_FluidR3_GM_sf2_file;
     }
     this.sampler = new PianoSampler(this.ctx, this._preset, this.master);
+  };
+  // Live output level (0 = silence) measured at the master output.
+  MidiPlayer.prototype.getLevel = function () {
+    if (!this.analyser || !this._levelData) return 0;
+    this.analyser.getFloatTimeDomainData(this._levelData);
+    var peak = 0;
+    for (var i = 0; i < this._levelData.length; i++) {
+      var a = Math.abs(this._levelData[i]);
+      if (a > peak) peak = a;
+    }
+    return peak;
   };
   MidiPlayer.prototype.load = function (arrayBuffer) {
     this.stop();
