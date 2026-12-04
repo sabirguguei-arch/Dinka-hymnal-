@@ -1,0 +1,93 @@
+name: Build debug APK
+# Builds the Dinka SDA Hymnal debug APK on GitHub's runners (free for this
+# public repo) and uploads it as a downloadable artifact. Runs when the
+# android-conversion branch is pushed, or manually from the Actions tab.
+# The MIDI files and PNG icons are NOT stored in this repo (the GitHub
+# connector cannot push binaries): the workflow re-downloads the 687 verified
+# MIDI files from the public Maurice John set and restores the icons from
+# the base64 bundle (app/icons-base64.json). See app/MIDI-COVERAGE.md.
+on:
+  push:
+    branches: [android-conversion]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.11.1
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 35 and build-tools 35
+        run: yes | sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Python MIDI tools
+        run: pip install mido
+
+      # The 599 KB hymn.js, 1.24 MB piano samples and PNG icons are NOT stored
+      # in this repo (the GitHub connector cannot push binaries). They are
+      # rebuilt here from public sources + the base64 chunks below.
+      - name: Generate hymn list (dedupe #250) from the repo-root hymn.js
+        run: node work/dedupe-hymn.js hymn.js app/www/hymn.js
+
+      - name: Download piano samples (MIT-licensed FluidR3 preset)
+        run: |
+          curl -sL -o app/www/lib/piano-fluidr3.js https://raw.githubusercontent.com/surikov/webaudiofontdata/master/sound/0000_FluidR3_GM_sf2_file.js
+          echo "6b02497d5fb8377ea3d60cac221f0267  app/www/lib/piano-fluidr3.js" | md5sum -c -
+
+      - name: Reassemble icons bundle from chunks
+        run: cat app/icons-base64.json.part* > app/icons-base64.json
+
+      - name: Restore app icons (from base64 bundle)
+        run: python3 work/decode-icons.py
+
+      - name: Download the 687 verified MIDI files
+        run: python3 work/fetch-midi.py
+
+      - name: Install dependencies and sync Capacitor
+        run: cd app && npm ci && npx cap sync android
+
+      # NOTE: gradle-wrapper.jar is a binary and cannot be pushed through the
+      # GitHub connector, so this repo has no wrapper jar — the Gradle
+      # distribution installed above is used directly instead of ./gradlew.
+      - name: Build debug APK
+        run: cd app/android && gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dinka-hymnal-debug-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      # Also commit the APK to this branch so it can be downloaded directly
+      # (raw.githubusercontent.com link) without opening the Actions tab.
+      # [skip ci] stops this commit triggering another build.
+      - name: Publish APK to the branch (direct download)
+        run: |
+          cp app/android/app/build/outputs/apk/debug/app-debug.apk ./dinka-hymnal-debug.apk
+          git config user.name "muse-bot"
+          git config user.email "muse-bot@users.noreply.github.com"
+          git add dinka-hymnal-debug.apk
+          git commit -m "Add debug APK build [skip ci]" || echo "nothing to commit"
+          git push origin android-conversion
