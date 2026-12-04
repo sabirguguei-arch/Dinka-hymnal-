@@ -344,11 +344,33 @@ function openMenu() {
 function closeMenu() {
   sideMenu.classList.remove("active");
   overlay.classList.remove("active");
+  // v1.7: the contact card rides on the menu — hide it too, so the phone
+  // back button (which calls closeMenu when the menu is open) closes the
+  // card instead of exiting the app.
+  var modal = document.getElementById("contactModal");
+  if (modal) {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+  }
 }
 
-/* CONTACT */
+/* CONTACT — v1.7: a polished card, not a plain alert. The side menu is
+   left open behind the card on purpose (see closeMenu above): the phone
+   back button closes the menu — and the card with it. */
 function showContact() {
-  alert("📞 Dinka SDA Hymnal\n\nDivine Love Team\n📱 092257456\n✉️ sabirguguei@gmail.com\n\nVersion: 1.6 (Android)\n\nMay God bless you!");
+  var modal = document.getElementById("contactModal");
+  if (modal) {
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+  }
+}
+
+function closeContact() {
+  var modal = document.getElementById("contactModal");
+  if (modal) {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+  }
   closeMenu();
 }
 
@@ -460,7 +482,7 @@ function onHomeScroll() {
 window.addEventListener("scroll", onHomeScroll, { passive: true });
 
 /* ========== OFFLINE MIDI MUSIC PLAYER ========== */
-var APP_VERSION = '1.6';
+var APP_VERSION = '1.7';
 let midiPlayer = null;
 let midiAvailable = false;
 let midiPathCurrent = "";
@@ -611,6 +633,33 @@ function stopMusic() {
   if (playPauseBtn) playPauseBtn.innerHTML = '▶';
 }
 
+/* ========== v1.7 OPENING INTRO ========== */
+// Full-screen splash: large app icon + Elkanah's Dinka words. It fades
+// away after ~2.6 s (or at once on tap). The hymn list loads underneath,
+// so the intro is purely visual and can never block the app, the audio
+// player, search, the back button or the bottom nav.
+var introTimer = null;
+function hideIntro(instant) {
+  var el = document.getElementById("introOverlay");
+  if (!el || el.classList.contains("intro-gone")) return;
+  if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+  var reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (instant || reduced) {
+    el.classList.add("intro-gone");
+    return;
+  }
+  el.classList.add("intro-hide");
+  setTimeout(function () { el.classList.add("intro-gone"); }, 550);
+}
+function setupIntro() {
+  var el = document.getElementById("introOverlay");
+  if (!el) return;
+  el.addEventListener("click", function () { hideIntro(false); });
+  // Auto-dismiss after ~2.6 s (the entrance animation takes ~1 s).
+  introTimer = setTimeout(function () { hideIntro(false); }, 2600);
+}
+
 /* INIT */
 function init() {
   if (localStorage.getItem("darkMode") === "on") {
@@ -651,6 +700,7 @@ function init() {
   onHomeScroll(); // v1.5: set the initial back-to-top / sticky-bar state
   updateDarkModeIcon(); // v1.6: show the right sun/moon for the saved mode
   setupNativeBackButton(); // v1.6: hardware back button on real phones
+  setupIntro(); // v1.7: opening splash (icon + Dinka words), auto-dismisses
 
   console.log("✅ Dinka SDA Hymnal loaded | Hymns: " + allHymns.length);
 }

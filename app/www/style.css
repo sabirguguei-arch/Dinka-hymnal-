@@ -97,6 +97,28 @@ h1 {
   background: linear-gradient(135deg, #1b5e20, #2e7d32);
   border-radius: 0 0 24px 24px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  /* v1.7: title row — music-note icon, title, open-book icon */
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* v1.7: header icons (inline SVG, currentColor = white on the green
+   header, so they read in light and dark mode alike). */
+h1 .title-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  h1 .title-icon {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 /* INPUTS */
@@ -816,4 +838,257 @@ body.dark #bottomNav button {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
+}
+
+/* ========== v1.7 OPENING INTRO ========== */
+/* Full-screen splash: the large app icon blended with Elkanah's Dinka
+   words. Gentle fade/scale entrance, then it fades away (JS hides it
+   after ~2.6 s, or at once on tap). The hymn list loads underneath. */
+#introOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px 24px;
+  background: linear-gradient(160deg, #1b5e20 0%, #2e7d32 55%, #43a047 100%);
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 0.5s ease;
+}
+
+#introOverlay.intro-hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#introOverlay.intro-gone {
+  display: none;
+}
+
+.intro-icon {
+  width: 200px;
+  height: 200px;
+  border-radius: 28%;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 0 0 6px rgba(255,255,255,0.15);
+  animation: introIconIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-words {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  animation: introWordsIn 1s ease 0.35s both;
+}
+
+.intro-app {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.85);
+  animation: introWordsIn 1s ease 0.55s both;
+}
+
+@keyframes introIconIn {
+  from { opacity: 0; transform: scale(0.75); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes introWordsIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .intro-icon {
+    width: 170px;
+    height: 170px;
+  }
+  .intro-words {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-icon, .intro-words, .intro-app {
+    animation: none;
+  }
+  #introOverlay {
+    transition: none;
+  }
+}
+
+/* ========== v1.7 CONTACT CARD ========== */
+/* A polished panel (not a plain alert): team name, tap-to-call phone,
+   tap-to-email address, version. Sits above the side menu; the menu
+   stays open behind it so the phone back button closes the menu — and
+   the card with it — instead of exiting the app. */
+.contact-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.contact-modal.open {
+  display: flex;
+}
+
+.contact-card {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  background: #fff;
+  border-radius: 24px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+  border-top: 6px solid #2e7d32;
+  animation: contactIn 0.3s ease both;
+}
+
+@keyframes contactIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.contact-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background: rgba(46,125,50,0.12);
+  color: #2e7d32;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.contact-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  color: #fff;
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(46,125,50,0.4);
+}
+
+.contact-team {
+  margin: 0 0 2px;
+  font-size: 24px;
+  font-weight: 800;
+  color: #1b5e20;
+}
+
+.contact-tagline {
+  margin: 0 0 18px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #888;
+}
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  background: #f1f8f1;
+  border: 1px solid rgba(46,125,50,0.2);
+  border-radius: 14px;
+  text-decoration: none;
+  color: inherit;
+  text-align: left;
+}
+
+.contact-row-icon {
+  font-size: 22px;
+}
+
+.contact-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.contact-row-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #888;
+}
+
+.contact-row-value {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a1a2e;
+  word-break: break-all;
+}
+
+.contact-version {
+  margin: 16px 0 4px;
+  font-size: 13px;
+  color: #888;
+}
+
+.contact-blessing {
+  margin: 0;
+  font-size: 14px;
+  font-style: italic;
+  color: #2e7d32;
+}
+
+body.dark .contact-card {
+  background: #1e1e1e;
+  border-top-color: #43a047;
+}
+
+body.dark .contact-team {
+  color: #81c784;
+}
+
+body.dark .contact-row {
+  background: #262626;
+  border-color: rgba(76,175,80,0.3);
+}
+
+body.dark .contact-row-value {
+  color: #e0e0e0;
+}
+
+body.dark .contact-close {
+  background: rgba(129,199,132,0.15);
+  color: #81c784;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-card {
+    animation: none;
+  }
 }
