@@ -1,0 +1,96 @@
+{
+  "total": 696,
+  "duplicates": [
+    {
+      "number": 250,
+      "count": 2
+    }
+  ],
+  "missing": [],
+  "maxNumber": 695,
+  "minNumber": 1,
+  "nonNumericNumbers": [],
+  "noEnglish": [
+    {
+      "number": 73,
+      "title": "Lajik, Lajik, Lajik! – Holy, Holy, Holy"
+    },
+    {
+      "number": 246,
+      "title": "Apiɛth Yeen Nyɔk"
+    },
+    {
+      "number": 247,
+      "title": "Bäär Kuerdiɛ"
+    },
+    {
+      "number": 248,
+      "title": "Ɣɛɛn, Të Nhiɛɛr Bɛny Yecu"
+    },
+    {
+      "number": 249,
+      "title": "Pianykë! Pianykë!"
+    },
+    {
+      "number": 250,
+      "title": "Ɣɛn Wïc Liep Biänabuur Bä Ket"
+    },
+    {
+      "number": 263,
+      "title": "Many de Nhialic, many lajik- Fire of God, Thou Sacred Flame"
+    }
+  ],
+  "emptyLyrics": [],
+  "badAudio": [],
+  "audioMismatch": [],
+  "specialChars": [
+    "Ë",
+    "Ï",
+    "Ö",
+    "ä",
+    "ë",
+    "ï",
+    "ö",
+    "ü",
+    "Ŋ",
+    "ŋ",
+    "Ɔ",
+    "Ɛ",
+    "Ɣ",
+    "ɔ",
+    "ɛ",
+    "ɣ",
+    "̈",
+    "–",
+    "‘",
+    "’",
+    "“",
+    "”"
+  ],
+  "hasReplacementCharInFile": false,
+  "duplicateTitles": [
+    {
+      "title": "Nhialic Ke Yïïn - God Be With You",
+      "count": 2
+    },
+    {
+      "title": "Të Caath Ɣɛn Tim Ë Gäi Cï Rïïu - When I Survey the Wondrous Cross",
+      "count": 2
+    },
+    {
+      "title": "Wɛɛr Ɣɛɛn - Redeemed!",
+      "count": 2
+    },
+    {
+      "title": "Pianykë Nhialic Mɛn Ya 'Thiɛɛi Kuëër - Praise God, From Whom All Blessings",
+      "count": 2
+    }
+  ],
+  "lyricsWithNoStanza1": [],
+  "identicalLyricsGroups": [
+    [
+      694,
+      695
+    ]
+  ]
+}
