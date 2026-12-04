@@ -841,7 +841,7 @@ body.dark #bottomNav button {
 }
 
 /* ========== v1.7 OPENING INTRO ========== */
-/* Full-screen splash: the large app icon blended with Elkanah's Dinka
+/* Full-screen splash: the large app icon blended with the Dinka
    words. Gentle fade/scale entrance, then it fades away (JS hides it
    after ~2.6 s, or at once on tap). The hymn list loads underneath. */
 #introOverlay {
@@ -1091,4 +1091,95 @@ body.dark .contact-close {
   .contact-card {
     animation: none;
   }
+}
+
+/* ========== v1.7 PREFACE SCREEN ========== */
+/* A readable, warm page for the approved preface text: a card on the
+   green theme, the verse set apart in italics, the signature at the end. */
+#prefaceScreen {
+  min-height: 100vh;
+  padding: 20px 20px 100px 20px;
+  background: #fafaf5;
+  color: #1a1a2e;
+}
+
+/* Same small arrow as the hymn screen back button. */
+#prefaceScreen > button:first-child {
+  background: transparent;
+  color: #555;
+  font-size: 26px;
+  padding: 4px 10px;
+  margin: 0 0 4px 0;
+  border-radius: 50%;
+  box-shadow: none;
+  width: auto;
+  min-width: 0;
+}
+
+body.dark #prefaceScreen > button:first-child {
+  color: #aaa;
+}
+
+.preface-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  border-top: 6px solid #2e7d32;
+}
+
+.preface-title {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: #1b5e20;
+}
+
+.preface-card p {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #2a2a3e;
+  margin: 14px 0;
+}
+
+.preface-verse {
+  font-style: italic;
+  text-align: center;
+  background: rgba(46,125,50,0.07);
+  border-left: 4px solid #2e7d32;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.preface-sign {
+  text-align: right;
+  font-weight: 600;
+  color: #1b5e20;
+}
+
+body.dark #prefaceScreen {
+  background: #121212;
+  color: #e0e0e0;
+}
+
+body.dark .preface-card {
+  background: #1e1e1e;
+  border-top-color: #43a047;
+}
+
+body.dark .preface-title {
+  color: #81c784;
+}
+
+body.dark .preface-card p {
+  color: #d0d0d0;
+}
+
+body.dark .preface-verse {
+  background: rgba(46,125,50,0.12);
+}
+
+body.dark .preface-sign {
+  color: #81c784;
 }

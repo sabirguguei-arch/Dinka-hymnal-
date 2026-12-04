@@ -167,7 +167,7 @@
 <body>
 
   <!-- v1.7 OPENING INTRO — full-screen splash: the large app icon blended
-       with Elkanah's Dinka words. Fades away after ~2.6 s; tap anywhere
+       with the Dinka words. Fades away after ~2.6 s; tap anywhere
        skips it. The hymn list loads underneath, so it never blocks the app. -->
   <div id="introOverlay" aria-hidden="true">
     <img class="intro-icon" src="icon-512.png" alt="Dinka SDA Hymnal app icon">
@@ -181,6 +181,7 @@
 
     <div id="sideMenu" class="side-menu">
       <button class="menuItem" onclick="showAllHymns()">📖 All Hymns</button>
+      <button class="menuItem" onclick="showPreface()">📜 Preface</button>
       <button class="menuItem" onclick="showFavorites()">❤️ Favorites</button>
       <button class="menuItem" onclick="showRecent()">🕘 Recently Viewed</button>
       <button class="menuItem" id="darkMenuItem" onclick="toggleDarkMode()">🌙 Dark Mode</button>
@@ -252,6 +253,22 @@
       <button onclick="nextHymn()" style="flex: 1;">Next →</button>
     </div>
 
+  </div>
+
+  <!-- v1.7 PREFACE SCREEN — the approved preface text, exactly as given.
+       The back arrow (and the phone back button) return to the hymn list. -->
+  <div id="prefaceScreen" style="display:none;">
+    <button onclick="goHome()" aria-label="Back to hymns">←</button>
+
+    <div class="preface-card">
+      <h2 class="preface-title">Preface</h2>
+      <p>Dear friend,</p>
+      <p>Thank you for opening this hymnal. You will find 695 hymns here in Dinka, translated from the Seventh-day Adventist Hymnal, so that we can praise God in the language of our hearts.</p>
+      <p>Every hymn comes with its words and its piano music, so you can learn it and sing it — at home, at church, and wherever you go. This app works fully offline, so the songs are always with you, even where there is no network.</p>
+      <p>These songs have comforted God's people for many years. My prayer is that they will comfort you too, strengthen your faith, and bring you closer to the Lord.</p>
+      <p class="preface-verse">"Sing to the Lord a new song; sing to the Lord, all the earth." — Psalm 96:1</p>
+      <p class="preface-sign">With love,<br>Sabir Guguei Ayuen<br>Divine Love Team</p>
+    </div>
   </div>
 
   <!-- v1.5: bottom navigation bar + back-to-top button (before the scripts,

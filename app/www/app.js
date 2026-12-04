@@ -19,6 +19,7 @@ let savedHomeScroll = 0;
 // DOM Elements
 const homeScreen = document.getElementById("homeScreen");
 const hymnScreen = document.getElementById("hymnScreen");
+const prefaceScreen = document.getElementById("prefaceScreen");
 const hymnList = document.getElementById("hymnList");
 const sideMenu = document.getElementById("sideMenu");
 
@@ -216,6 +217,7 @@ function openHymn(number, fromHistory) {
 function showHomeScreen() {
   stopMusic();
   hymnScreen.style.display = "none";
+  prefaceScreen.style.display = "none"; // v1.7: also hide the Preface screen
   homeScreen.style.display = "block";
   refreshCurrentView();
   // v1.5: return to where the user was in the list (the bottom bar sets
@@ -225,9 +227,10 @@ function showHomeScreen() {
 }
 
 function goHome() {
-  // v1.5: if this hymn was reached through the history entry we pushed,
-  // step back to the list entry — popstate does the actual switch.
-  if (history.state && history.state.view === "hymn") {
+  // v1.7: if this view was reached through a history entry we pushed
+  // (a hymn, or the Preface), step back to the list entry — popstate
+  // does the actual switch.
+  if (history.state && (history.state.view === "hymn" || history.state.view === "preface")) {
     history.back();
     return;
   }
@@ -236,14 +239,32 @@ function goHome() {
 
 // v1.5: phone back button / browser back — hymn → list; on the list the
 // back button behaves as normal (exits the app), because there is no hymn
-// entry left in the history.
+// entry left in the history. v1.7: the Preface works the same way.
 window.addEventListener("popstate", function (e) {
   if (e.state && e.state.view === "hymn") {
     openHymn(e.state.number, true);
+  } else if (e.state && e.state.view === "preface") {
+    showPreface(true);
   } else {
     showHomeScreen();
   }
 });
+
+/* PREFACE — v1.7: the approved preface text on its own screen, reached
+   from the side menu. The back arrow and the phone back button return to
+   the hymn list (via history, exactly like a hymn). */
+function showPreface(fromHistory) {
+  homeScreen.style.display = "none";
+  hymnScreen.style.display = "none";
+  prefaceScreen.style.display = "block";
+  if (!fromHistory) {
+    try {
+      history.pushState({ view: "preface" }, "", "#preface");
+    } catch (e) { /* history unavailable — navigation still works */ }
+  }
+  closeMenu();
+  window.scrollTo(0, 0);
+}
 
 /* ========== v1.6 NATIVE BACK BUTTON (Capacitor App plugin) ========== */
 // Why v1.5's history/popstate approach failed on a real phone: in a browser
@@ -263,6 +284,8 @@ function setupNativeBackButton() {
     cap.Plugins.App.addListener("backButton", function () {
       if (sideMenu.classList.contains("active")) { closeMenu(); return; }
       if (hymnScreen.style.display !== "none") { goHome(); return; }
+      // v1.7: from the Preface, the back button returns to the hymn list.
+      if (prefaceScreen.style.display !== "none") { goHome(); return; }
       // On the list: exit the app (one press, no stale history entry).
       if (typeof cap.Plugins.App.exitApp === "function") cap.Plugins.App.exitApp();
     });
@@ -634,7 +657,7 @@ function stopMusic() {
 }
 
 /* ========== v1.7 OPENING INTRO ========== */
-// Full-screen splash: large app icon + Elkanah's Dinka words. It fades
+// Full-screen splash: large app icon + the Dinka words. It fades
 // away after ~2.6 s (or at once on tap). The hymn list loads underneath,
 // so the intro is purely visual and can never block the app, the audio
 // player, search, the back button or the bottom nav.
