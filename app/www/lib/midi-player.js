@@ -441,3 +441,5 @@
   global.PianoSampler = PianoSampler;
   global.MidiPlayer = MidiPlayer;
 })(typeof window !== 'undefined' ? window : this);
+
+// v1.2 rebuild note: retry after a transient Gradle failure in run #9 (no code change).
