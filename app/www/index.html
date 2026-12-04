@@ -54,40 +54,40 @@
       display: block;
     }
     
-    /* ========== POLISHED AUDIO PLAYER STYLES ========== */
-    /* v1.5: the player stays visible while reading the lyrics (position
-       only — the player itself, its IDs and its wiring are unchanged) */
+    /* ========== v1.6 SLIM AUDIO PLAYER BAR ========== */
+    /* Small play/pause + progress + time only. The player stays visible
+       while reading the lyrics (sticky). The audio engine is untouched. */
     #audioPlayerContainer {
       position: sticky;
       top: 0;
       z-index: 60;
-      transition: all 0.3s ease;
-      background: linear-gradient(135deg, #f0f4f0, #e8ece8);
-      border-radius: 28px;
-      padding: 20px;
-      margin: 20px 0;
-      text-align: center;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      animation: fadeIn 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(46, 125, 50, 0.25);
+      border-radius: 999px;
+      padding: 8px 14px;
+      margin: 12px 0 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
     }
     
-    #playPauseBtn {
+    /* More specific than "#hymnScreen button" in style.css, so its
+       12px/20px padding and margins do not fatten this small button. */
+    #audioPlayerContainer #playPauseBtn {
       background: linear-gradient(135deg, #2e7d32, #1b5e20);
       border: none;
-      width: 56px;
-      height: 56px;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
       border-radius: 50%;
       color: white;
-      font-size: 24px;
+      font-size: 17px;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
       margin: 0;
-    }
-    
-    #playPauseBtn:hover:not(:disabled) {
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgba(46, 125, 50, 0.4);
+      padding: 0;
     }
     
     #playPauseBtn:active {
@@ -99,42 +99,16 @@
       cursor: not-allowed;
     }
     
-    #downloadAudioBtn {
-      background: #555;
-      border: none;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      color: white;
-      font-size: 20px;
-      cursor: pointer;
-      transition: transform 0.2s, background 0.2s;
-    }
-    
-    #downloadAudioBtn:hover:not(:disabled) {
-      transform: scale(1.05);
-      background: #2e7d32;
-    }
-    
-    #downloadAudioBtn:active {
-      transform: scale(0.95);
-    }
-    
-    #downloadAudioBtn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    
     .progress-bar-container {
       flex: 1;
-      min-width: 200px;
+      min-width: 0;
     }
     
     .time-display {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 8px;
-      font-size: 12px;
+      margin-bottom: 4px;
+      font-size: 11px;
       color: #555;
     }
     
@@ -159,88 +133,21 @@
       transition: width 0.05s linear;
     }
     
-    .volume-control {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 15px;
-    }
-    
-    .volume-icon {
-      font-size: 14px;
-      color: #555;
-    }
-    
-    #volumeSlider {
-      width: 120px;
-      height: 4px;
-      -webkit-appearance: none;
-      background: #ddd;
-      border-radius: 2px;
-      outline: none;
-      margin: 0;
-    }
-    
-    #volumeSlider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #2e7d32;
-      cursor: pointer;
-    }
-    
-    .volume-percent {
-      font-size: 12px;
-      color: #555;
-      min-width: 40px;
-    }
-    
-    /* Audio Status Message */
-    .audio-status {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: #fff3e0;
-      border-left: 4px solid #e6a017;
-      padding: 10px 16px;
-      border-radius: 16px;
-      margin-bottom: 20px;
+    /* Small note shown only for hymns with no music file. */
+    #noMusicNote {
+      text-align: center;
       font-size: 13px;
       color: #8b6914;
-    }
-    
-    .audio-status.success {
-      border-left-color: #2e7d32;
-      background: #e8f5e9;
-      color: #1b5e20;
-    }
-    
-    .status-icon {
-      font-size: 16px;
-    }
-    
-    .status-text {
-      flex: 1;
+      background: #fff3e0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin: 12px 0 16px;
     }
     
     /* Dark mode support */
     body.dark #audioPlayerContainer {
-      background: linear-gradient(135deg, #1a1a2e, #16213e);
-    }
-    
-    body.dark .audio-status {
-      background: #2a2a1a;
-      color: #d4a017;
-      border-left-color: #d4a017;
-    }
-    
-    body.dark .audio-status.success {
-      border-left-color: #4caf50;
-      background: #1a2a1a;
-      color: #4caf50;
+      background: #1e1e1e;
+      border-color: rgba(46, 125, 50, 0.4);
     }
     
     body.dark .time-display {
@@ -251,35 +158,9 @@
       background: #333;
     }
     
-    body.dark .volume-icon,
-    body.dark .volume-percent {
-      color: #aaa;
-    }
-    
-    body.dark #volumeSlider {
-      background: #333;
-    }
-    
-    @media (max-width: 480px) {
-      #playPauseBtn {
-        width: 48px;
-        height: 48px;
-        font-size: 20px;
-      }
-      
-      #downloadAudioBtn {
-        width: 40px;
-        height: 40px;
-        font-size: 18px;
-      }
-      
-      .progress-bar-container {
-        min-width: 150px;
-      }
-      
-      #volumeSlider {
-        width: 100px;
-      }
+    body.dark #noMusicNote {
+      background: #2a2a1a;
+      color: #d4a017;
     }
   </style>
 </head>
@@ -293,14 +174,14 @@
       <button class="menuItem" onclick="showAllHymns()">📖 All Hymns</button>
       <button class="menuItem" onclick="showFavorites()">❤️ Favorites</button>
       <button class="menuItem" onclick="showRecent()">🕘 Recently Viewed</button>
-      <button class="menuItem" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+      <button class="menuItem" id="darkMenuItem" onclick="toggleDarkMode()">🌙 Dark Mode</button>
       <button class="menuItem" onclick="showContact()">📞 Contact</button>
       <button class="menuItem" onclick="showHelp()">❓ Help Center</button>
     </div>
 
     <h1>🎵 Dinka SDA Hymnal</h1>
     <p style="text-align:center; color:#555; margin-top:-8px; font-size:14px;">695 hymns · Words &amp; music · Works fully offline</p>
-    <p style="text-align:center; color:#999; margin-top:-6px; font-size:12px;">App version 1.5</p>
+    <p style="text-align:center; color:#999; margin-top:-6px; font-size:12px;">App version 1.6</p>
 
     <!-- v1.5: sticky search bar — jump + search stay reachable while scrolling -->
     <div id="searchBar" class="search-bar">
@@ -324,7 +205,7 @@
 
   <!-- HYMN DETAIL SCREEN -->
   <div id="hymnScreen" style="display:none;">
-    <button onclick="goHome()" id="backToHomeBtn">← Back to Hymns</button>
+    <button onclick="goHome()" id="backToHomeBtn" aria-label="Back to hymns">←</button>
 
     <!-- v1.5: previous/next at the top too, so you don't have to scroll past long lyrics -->
     <div class="hymn-nav-top">
@@ -332,51 +213,24 @@
       <button onclick="nextHymn()">Next →</button>
     </div>
 
-    <!-- POLISHED AUDIO PLAYER SECTION -->
+    <!-- v1.6: slim player bar — small play/pause + progress + time only.
+         The audio engine (lib/midi-player.js) is untouched; only the
+         visible controls changed. -->
     <div id="audioPlayerContainer" style="display: none;">
-      
-      <!-- Status Message -->
-      <div id="audioStatusMsg" class="audio-status">
-        <span class="status-icon">🎵</span>
-        <span id="audioStatusText" class="status-text">Loading music…</span>
-      </div>
-
-      <!-- Music is offline MIDI, played by lib/midi-player.js (bundled piano) -->
-
-      <!-- Player Controls -->
-      <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;">
-        
-        <!-- Play/Pause Button -->
-        <button id="playPauseBtn">▶</button>
-
-        <!-- Progress Section -->
-        <div class="progress-bar-container">
-          <div class="time-display">
-            <span id="currentTime">0:00</span>
-            <span id="durationTime">0:00</span>
-          </div>
-          <div id="progressBar" class="progress-bar">
-            <div id="progressFill" class="progress-fill"></div>
-          </div>
+      <button id="playPauseBtn">▶</button>
+      <div class="progress-bar-container">
+        <div class="time-display">
+          <span id="currentTime">0:00</span>
+          <span id="durationTime">0:00</span>
         </div>
-
-        <!-- Download Button -->
-        <button id="downloadAudioBtn" title="Download the MIDI file">⬇</button>
+        <div id="progressBar" class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
       </div>
-
-      <!-- Volume Control -->
-      <div class="volume-control">
-        <span class="volume-icon">🔊</span>
-        <input type="range" id="volumeSlider" min="0" max="100" value="80">
-        <span id="volumePercent" class="volume-percent">80%</span>
-      </div>
-
-      <!-- Sound check + diagnostics (v1.4) -->
-      <div style="text-align:center; margin-top:10px;">
-        <button id="testSoundBtn" style="background:#1b5e20; padding:8px 18px; font-size:15px;">🔊 Test sound</button>
-      </div>
-      <div id="audioDiag" style="text-align:center; font-size:12px; color:#666; margin-top:8px; word-break:break-word;">v1.5 • Sound check: not run yet</div>
     </div>
+
+    <!-- Shown only for the 8 hymns with no MIDI file (551, 553–556, 558–560). -->
+    <div id="noMusicNote" style="display: none;">🎵 Music not yet available for this hymn</div>
 
     <h2 id="hymnNumber"></h2>
     <h3 id="hymnTitle"></h3>
@@ -388,9 +242,6 @@
       <button onclick="nextHymn()" style="flex: 1;">Next →</button>
     </div>
 
-    <div style="text-align: center; margin-top: 20px; padding: 16px;">
-      <button onclick="goHome()" style="background:#555; padding:10px 24px;">🏠 Home</button>
-    </div>
   </div>
 
   <!-- v1.5: bottom navigation bar + back-to-top button (before the scripts,
@@ -399,7 +250,7 @@
     <button onclick="navTo('all')" aria-label="All hymns">📖<span>Hymns</span></button>
     <button onclick="navTo('favorites')" aria-label="Favorites">❤️<span>Favorites</span></button>
     <button onclick="navTo('recent')" aria-label="Recently viewed">🕘<span>Recent</span></button>
-    <button onclick="navTo('dark')" aria-label="Toggle dark mode">🌙<span>Dark</span></button>
+    <button id="darkNavBtn" onclick="navTo('dark')" aria-label="Toggle dark mode">🌙<span>Dark</span></button>
   </nav>
 
   <button id="backToTopBtn" onclick="scrollToTop()" aria-label="Back to top">↑</button>

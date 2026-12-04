@@ -233,8 +233,20 @@ button:active {
 }
 
 #hymnScreen > button:first-child {
-  background: #555;
-  margin-bottom: 20px;
+  /* v1.6: small arrow instead of the big grey pill */
+  background: transparent;
+  color: #555;
+  font-size: 26px;
+  padding: 4px 10px;
+  margin: 0 0 4px 0;
+  border-radius: 50%;
+  box-shadow: none;
+  width: auto;
+  min-width: 0;
+}
+
+body.dark #hymnScreen > button:first-child {
+  color: #aaa;
 }
 
 #hymnNumber {
@@ -584,39 +596,41 @@ body.dark .progress-bar {
     order: 3;
   }
 }
-/* ========== POLISHED AUDIO PLAYER STYLES ========== */
-/* v1.5: sticky positioning only — the player itself is unchanged */
+/* ========== v1.6 SLIM AUDIO PLAYER BAR ========== */
+/* Small play/pause + progress + time only. Sticky while reading lyrics.
+   The audio engine is untouched. (The inline <style> in index.html carries
+   the same rules and wins on equal specificity.) */
 #audioPlayerContainer {
   position: sticky;
   top: 0;
   z-index: 60;
-  transition: all 0.3s ease;
-  background: linear-gradient(135deg, #f0f4f0, #e8ece8);
-  border-radius: 28px;
-  padding: 20px;
-  margin: 20px 0;
-  text-align: center;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-  animation: fadeIn 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(46, 125, 50, 0.25);
+  border-radius: 999px;
+  padding: 8px 14px;
+  margin: 12px 0 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10);
 }
 
-#playPauseBtn {
+#audioPlayerContainer #playPauseBtn {
+  /* More specific than "#hymnScreen button" above, so its 12px/20px
+     padding and margins do not fatten this small button. */
   background: linear-gradient(135deg, #2e7d32, #1b5e20);
   border: none;
-  width: 56px;
-  height: 56px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
   border-radius: 50%;
   color: white;
-  font-size: 24px;
+  font-size: 17px;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
   margin: 0;
-}
-
-#playPauseBtn:hover:not(:disabled) {
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.4);
+  padding: 0;
 }
 
 #playPauseBtn:active {
@@ -628,42 +642,16 @@ body.dark .progress-bar {
   cursor: not-allowed;
 }
 
-#downloadAudioBtn {
-  background: #555;
-  border: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: white;
-  font-size: 20px;
-  cursor: pointer;
-  transition: transform 0.2s, background 0.2s;
-}
-
-#downloadAudioBtn:hover:not(:disabled) {
-  transform: scale(1.05);
-  background: #2e7d32;
-}
-
-#downloadAudioBtn:active {
-  transform: scale(0.95);
-}
-
-#downloadAudioBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .progress-bar-container {
   flex: 1;
-  min-width: 200px;
+  min-width: 0;
 }
 
 .time-display {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 8px;
-  font-size: 12px;
+  margin-bottom: 4px;
+  font-size: 11px;
   color: #555;
 }
 
@@ -688,88 +676,21 @@ body.dark .progress-bar {
   transition: width 0.05s linear;
 }
 
-.volume-control {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 15px;
-}
-
-.volume-icon {
-  font-size: 14px;
-  color: #555;
-}
-
-#volumeSlider {
-  width: 120px;
-  height: 4px;
-  -webkit-appearance: none;
-  background: #ddd;
-  border-radius: 2px;
-  outline: none;
-  margin: 0;
-}
-
-#volumeSlider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #2e7d32;
-  cursor: pointer;
-}
-
-.volume-percent {
-  font-size: 12px;
-  color: #555;
-  min-width: 40px;
-}
-
-/* Audio Status Message */
-.audio-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: #fff3e0;
-  border-left: 4px solid #e6a017;
-  padding: 10px 16px;
-  border-radius: 16px;
-  margin-bottom: 20px;
+/* Small note shown only for hymns with no music file. */
+#noMusicNote {
+  text-align: center;
   font-size: 13px;
   color: #8b6914;
-}
-
-.audio-status.success {
-  border-left-color: #2e7d32;
-  background: #e8f5e9;
-  color: #1b5e20;
-}
-
-.status-icon {
-  font-size: 16px;
-}
-
-.status-text {
-  flex: 1;
+  background: #fff3e0;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 12px 0 16px;
 }
 
 /* Dark mode support */
 body.dark #audioPlayerContainer {
-  background: linear-gradient(135deg, #1a1a2e, #16213e);
-}
-
-body.dark .audio-status {
-  background: #2a2a1a;
-  color: #d4a017;
-  border-left-color: #d4a017;
-}
-
-body.dark .audio-status.success {
-  border-left-color: #4caf50;
-  background: #1a2a1a;
-  color: #4caf50;
+  background: #1e1e1e;
+  border-color: rgba(46, 125, 50, 0.4);
 }
 
 body.dark .time-display {
@@ -780,35 +701,9 @@ body.dark .progress-bar {
   background: #333;
 }
 
-body.dark .volume-icon,
-body.dark .volume-percent {
-  color: #aaa;
-}
-
-body.dark #volumeSlider {
-  background: #333;
-}
-
-@media (max-width: 480px) {
-  #playPauseBtn {
-    width: 48px;
-    height: 48px;
-    font-size: 20px;
-  }
-  
-  #downloadAudioBtn {
-    width: 40px;
-    height: 40px;
-    font-size: 18px;
-  }
-  
-  .progress-bar-container {
-    min-width: 150px;
-  }
-  
-  #volumeSlider {
-    width: 100px;
-  }
+body.dark #noMusicNote {
+  background: #2a2a1a;
+  color: #d4a017;
 }
 /* ========== v1.5 UI/UX + NAVIGATION ========== */
 

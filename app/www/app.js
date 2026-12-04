@@ -245,6 +245,30 @@ window.addEventListener("popstate", function (e) {
   }
 });
 
+/* ========== v1.6 NATIVE BACK BUTTON (Capacitor App plugin) ========== */
+// Why v1.5's history/popstate approach failed on a real phone: in a browser
+// the back key navigates WebView history (popstate fires), but in the
+// Capacitor app the native Activity intercepts the hardware back press
+// BEFORE the WebView history is consulted, and with no backButton listener
+// registered the native side simply finishes the activity — the app closes.
+// The App plugin's backButton listener is the only hook that sees the press
+// on a device. Guarded: plain browsers / headless Chromium have no
+// window.Capacitor, so this is a no-op there and popstate stays the fallback.
+// When a listener IS registered, the native side does not perform its own
+// back navigation, so popstate cannot double-fire from one press.
+function setupNativeBackButton() {
+  try {
+    var cap = window.Capacitor;
+    if (!cap || !cap.Plugins || !cap.Plugins.App || typeof cap.Plugins.App.addListener !== "function") return;
+    cap.Plugins.App.addListener("backButton", function () {
+      if (sideMenu.classList.contains("active")) { closeMenu(); return; }
+      if (hymnScreen.style.display !== "none") { goHome(); return; }
+      // On the list: exit the app (one press, no stale history entry).
+      if (typeof cap.Plugins.App.exitApp === "function") cap.Plugins.App.exitApp();
+    });
+  } catch (e) { /* no native bridge — browser fallback (popstate) applies */ }
+}
+
 /* SEARCH */
 function searchHymns() {
   const allHymns = getHymns();
@@ -324,7 +348,7 @@ function closeMenu() {
 
 /* CONTACT */
 function showContact() {
-  alert("📞 Dinka SDA Hymnal\n\nContact: Church Media Team\n📱 Version: 1.5 (Android)\n\nMay God bless you!");
+  alert("📞 Dinka SDA Hymnal\n\nDivine Love Team\n📱 092257456\n✉️ sabirguguei@gmail.com\n\nVersion: 1.6 (Android)\n\nMay God bless you!");
   closeMenu();
 }
 
@@ -366,7 +390,19 @@ function toggleDarkMode() {
   } else {
     localStorage.setItem("darkMode", "off");
   }
+  updateDarkModeIcon();
   closeMenu();
+}
+
+// v1.6: the dark button shows the mode you are IN — moon in light mode,
+// sun in dark mode. Applied to the bottom-nav button and the side-menu
+// item, on toggle and on load from the saved preference.
+function updateDarkModeIcon() {
+  var dark = document.body.classList.contains("dark");
+  var navBtn = document.getElementById("darkNavBtn");
+  if (navBtn) navBtn.innerHTML = dark ? "☀️<span>Light</span>" : "🌙<span>Dark</span>";
+  var menuItem = document.getElementById("darkMenuItem");
+  if (menuItem) menuItem.textContent = dark ? "☀️ Light Mode" : "🌙 Dark Mode";
 }
 
 /* ESCAPE HTML */
@@ -424,37 +460,11 @@ function onHomeScroll() {
 window.addEventListener("scroll", onHomeScroll, { passive: true });
 
 /* ========== OFFLINE MIDI MUSIC PLAYER ========== */
-var APP_VERSION = '1.5';
+var APP_VERSION = '1.6';
 let midiPlayer = null;
 let midiAvailable = false;
 let midiPathCurrent = "";
 let midiLoadToken = 0;
-let lastAudioError = '';
-
-// One-line sound diagnostics shown under the player (version, audio state,
-// piano sounds decoded x/20, notes, last error). Lets the user report exactly
-// what their phone is doing instead of guessing.
-function updateAudioDiag(note) {
-  var diag = document.getElementById('audioDiag');
-  if (!diag) return;
-  var parts = ['v' + APP_VERSION];
-  try {
-    if (midiPlayer) {
-      parts.push('Audio: ' + midiPlayer.getAudioState());
-      parts.push('Piano: ' + midiPlayer.getDecodedZones() + '/' + midiPlayer.getTotalZones());
-      var failed = midiPlayer.getFailedZones();
-      if (failed > 0) parts.push('Failed: ' + failed);
-      if (midiPlayer.song) parts.push('Notes: ' + midiPlayer.song.notes.length);
-      // How many piano notes are sounding right now.
-      parts.push('Voices: ' + midiPlayer.getActiveVoices());
-    } else {
-      parts.push('Audio: not started');
-    }
-  } catch (e) { parts.push('Audio: error'); }
-  if (lastAudioError) parts.push('⚠️ ' + lastAudioError);
-  if (note) parts.push(note);
-  diag.textContent = parts.join(' • ');
-}
 
 function formatTime(seconds) {
   if (isNaN(seconds)) return '0:00';
@@ -476,7 +486,6 @@ function getMidiPlayer() {
         }
         if (currentTimeSpan) currentTimeSpan.textContent = formatTime(pos);
         if (durationSpan) durationSpan.textContent = formatTime(dur);
-        updateAudioDiag();
       },
       onended: function () {
         const playPauseBtn = document.getElementById('playPauseBtn');
@@ -502,26 +511,21 @@ function initMidiPlayer(midiSrc) {
   const progressFill = document.getElementById('progressFill');
   const currentTimeSpan = document.getElementById('currentTime');
   const durationSpan = document.getElementById('durationTime');
-  const volumeSlider = document.getElementById('volumeSlider');
-  const volumePercent = document.getElementById('volumePercent');
-  const statusText = document.getElementById('audioStatusText');
-  const statusMsg = document.getElementById('audioStatusMsg');
-  const downloadBtn = document.getElementById('downloadAudioBtn');
+  const noMusicNote = document.getElementById('noMusicNote');
 
   if (!container) return;
   midiPathCurrent = midiSrc;
   midiAvailable = false;
   const token = ++midiLoadToken;
 
-  // Reset UI
+  // Reset UI (v1.6: slim bar only — no status box, no volume, no download,
+  // no test sound, no diagnostics line).
   if (playPauseBtn) { playPauseBtn.innerHTML = '▶'; playPauseBtn.disabled = true; }
   if (progressFill) progressFill.style.width = '0%';
   if (currentTimeSpan) currentTimeSpan.textContent = '0:00';
   if (durationSpan) durationSpan.textContent = '0:00';
-  if (statusText) statusText.textContent = 'Loading music…';
-  if (statusMsg) statusMsg.classList.remove('success');
-  if (downloadBtn) downloadBtn.disabled = true;
-  container.style.display = 'block';
+  if (noMusicNote) noMusicNote.style.display = 'none';
+  container.style.display = 'flex';
 
   // Play/Pause button
   if (playPauseBtn) {
@@ -534,25 +538,8 @@ function initMidiPlayer(midiSrc) {
         try {
           player.play();
         } catch (e) {
-          lastAudioError = 'Could not start music: ' + (e && e.message);
-          if (statusText) statusText.textContent = '⚠️ Could not start music on this device';
+          console.warn('Could not start music: ' + (e && e.message));
         }
-      }
-      updateAudioDiag();
-    };
-  }
-
-  // Test sound button (plain beep, no piano samples)
-  var testSoundBtn = document.getElementById('testSoundBtn');
-  if (testSoundBtn) {
-    testSoundBtn.onclick = function () {
-      try {
-        var p = getMidiPlayer();
-        p.testSound();
-        updateAudioDiag('Test beep played — did you hear it?');
-      } catch (e) {
-        lastAudioError = 'Test sound failed: ' + (e && e.message);
-        updateAudioDiag();
       }
     };
   }
@@ -567,29 +554,6 @@ function initMidiPlayer(midiSrc) {
         const rect = progressBar.getBoundingClientRect();
         const percent = (e.clientX - rect.left) / rect.width;
         player.seek(percent * dur);
-      }
-    };
-  }
-
-  // Volume control
-  if (volumeSlider && volumePercent) {
-    volumeSlider.oninput = function () {
-      getMidiPlayer().setVolume(this.value / 100);
-      volumePercent.textContent = this.value + '%';
-    };
-    getMidiPlayer().setVolume(volumeSlider.value / 100);
-  }
-
-  // Download the MIDI file
-  if (downloadBtn) {
-    downloadBtn.onclick = function () {
-      if (midiSrc && midiSrc !== '') {
-        const a = document.createElement('a');
-        a.href = midiSrc;
-        a.download = midiSrc.split('/').pop();
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
       }
     };
   }
@@ -616,43 +580,24 @@ function initMidiPlayer(midiSrc) {
       // decoding (first time on this phone it can take a few seconds). Hold
       // the play button until they are ready, otherwise the first seconds
       // come out silent even though the player looks like it is playing.
-      if (statusText) statusText.textContent = '🎹 Loading piano sound…';
       if (durationSpan) durationSpan.textContent = formatTime(song.duration);
-      var playerForPreload = player;
-      // Show real load progress (x/20) so a slow or stuck load is visible.
-      var preloadTimer = setInterval(function () {
-        if (token !== midiLoadToken) { clearInterval(preloadTimer); return; }
-        var done = 0, total = 0;
-        try { done = playerForPreload.getDecodedZones(); total = playerForPreload.getTotalZones(); } catch (e) {}
-        if (statusText && total > 0) statusText.textContent = '🎹 Loading piano sound… ' + done + '/' + total;
-        updateAudioDiag();
-      }, 250);
       var showReady = function () {
-        clearInterval(preloadTimer);
         if (token !== midiLoadToken) return; // user moved to another hymn
         midiAvailable = true;
-        if (statusText) statusText.textContent = '🎵 Piano music ready — plays offline';
-        if (statusMsg) statusMsg.classList.add('success');
         if (playPauseBtn) playPauseBtn.disabled = false;
-        if (downloadBtn) downloadBtn.disabled = false;
-        updateAudioDiag();
       };
       try {
-        playerForPreload.preload().then(showReady, showReady);
+        player.preload().then(showReady, showReady);
       } catch (e) {
-        lastAudioError = 'Piano load failed: ' + (e && e.message);
         showReady(); // preload is a warm-up only; play still works
       }
     })
     .catch(function (e) {
       if (token !== midiLoadToken) return;
       midiAvailable = false;
-      lastAudioError = 'Music file problem: ' + (e && e.message);
-      if (statusText) statusText.textContent = '🎵 Music not yet available for this hymn';
-      if (statusMsg) statusMsg.classList.remove('success');
       if (playPauseBtn) playPauseBtn.disabled = true;
-      if (downloadBtn) downloadBtn.disabled = true;
-      updateAudioDiag();
+      // The only status shown in v1.6: a small note for hymns with no music.
+      if (noMusicNote) noMusicNote.style.display = 'block';
     });
 }
 
@@ -704,6 +649,8 @@ function init() {
   }
 
   onHomeScroll(); // v1.5: set the initial back-to-top / sticky-bar state
+  updateDarkModeIcon(); // v1.6: show the right sun/moon for the saved mode
+  setupNativeBackButton(); // v1.6: hardware back button on real phones
 
   console.log("✅ Dinka SDA Hymnal loaded | Hymns: " + allHymns.length);
 }
