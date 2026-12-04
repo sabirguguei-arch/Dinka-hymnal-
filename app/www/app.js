@@ -481,12 +481,26 @@ function initMidiPlayer(midiSrc) {
       if (!song || !song.notes || song.notes.length === 0) {
         throw new Error('Empty MIDI file');
       }
-      midiAvailable = true;
-      if (statusText) statusText.textContent = '🎵 Piano music ready — plays offline';
-      if (statusMsg) statusMsg.classList.add('success');
+      // The music file is ready, but the piano sounds themselves still need
+      // decoding (first time on this phone it can take a few seconds). Hold
+      // the play button until they are ready, otherwise the first seconds
+      // come out silent even though the player looks like it is playing.
+      if (statusText) statusText.textContent = '🎹 Loading piano sound…';
       if (durationSpan) durationSpan.textContent = formatTime(song.duration);
-      if (playPauseBtn) playPauseBtn.disabled = false;
-      if (downloadBtn) downloadBtn.disabled = false;
+      var playerForPreload = player;
+      var showReady = function () {
+        if (token !== midiLoadToken) return; // user moved to another hymn
+        midiAvailable = true;
+        if (statusText) statusText.textContent = '🎵 Piano music ready — plays offline';
+        if (statusMsg) statusMsg.classList.add('success');
+        if (playPauseBtn) playPauseBtn.disabled = false;
+        if (downloadBtn) downloadBtn.disabled = false;
+      };
+      try {
+        playerForPreload.preload().then(showReady, showReady);
+      } catch (e) {
+        showReady(); // preload is a warm-up only; play still works
+      }
     })
     .catch(function () {
       if (token !== midiLoadToken) return;
