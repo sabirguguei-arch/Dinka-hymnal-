@@ -479,3 +479,4 @@
 })(typeof window !== 'undefined' ? window : this);
 
 // v1.2 rebuild note: retry after a transient Gradle failure in run #9 (no code change).
+// v1.4 rebuild note: retry after a transient Gradle failure in run #17 (no code change).
