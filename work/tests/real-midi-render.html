@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><body>
+<script src="../../app/www/lib/piano-fluidr3.js"></script>
+<script src="../../app/www/lib/midi-player.js"></script>
+<script>
+window.runTest = async function(){
+  const res = {file:null, parseOk:false, notes:0, duration:0, peak:0, rms:0, nonSilent:false, error:null};
+  try {
+    const f = new URLSearchParams(location.search).get('f');
+    res.file = f;
+    const buf = await fetch(f).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.arrayBuffer(); });
+    const song = parseMidi(buf);
+    res.parseOk = true; res.notes = song.notes.length; res.duration = +song.duration.toFixed(2);
+    const dur = Math.min(song.duration + 1.5, 120);
+    const offline = new OfflineAudioContext(2, Math.ceil(44100*dur), 44100);
+    const master = offline.createGain(); master.gain.value = 0.8;
+    const comp = offline.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.knee.value = 3; comp.ratio.value = 12;
+    comp.attack.value = 0.003; comp.release.value = 0.25;
+    master.connect(comp); comp.connect(offline.destination);
+    const sampler = new PianoSampler(offline, _tone_0000_FluidR3_GM_sf2_file, master);
+    song.notes.forEach(n=>{ if(n.when < dur) sampler.playNote(n.when+0.05, n.pitch, Math.min(n.duration,4), n.velocity); });
+    await new Promise(r=>setTimeout(r, 2500));
+    const rendered = await offline.startRendering();
+    const data = rendered.getChannelData(0);
+    let peak=0, sum=0;
+    for (let i=0;i<data.length;i++){ const a=Math.abs(data[i]); if(a>peak)peak=a; sum+=a*a; }
+    res.peak = +peak.toFixed(4);
+    res.rms = +Math.sqrt(sum/data.length).toFixed(4);
+    res.nonSilent = peak > 0.01;
+  } catch(e){ res.error = String(e && e.message || e); }
+  document.title='DONE';
+  return res;
+};
+</script></body></html>
