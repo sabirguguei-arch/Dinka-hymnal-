@@ -12,6 +12,10 @@ let recentHymns = JSON.parse(localStorage.getItem("recentHymns")) || [];
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 let currentListMode = "all";
 
+// v1.5 navigation: remember where the user was in the hymn list so coming
+// back from a hymn returns them to the same spot instead of the top.
+let savedHomeScroll = 0;
+
 // DOM Elements
 const homeScreen = document.getElementById("homeScreen");
 const hymnScreen = document.getElementById("hymnScreen");
@@ -101,6 +105,13 @@ function refreshCurrentView() {
     return;
   }
 
+  // v1.5: a search was active when the hymn was opened — re-apply it
+  // (the search box keeps its text, so the same filter comes back).
+  if (currentListMode === "search") {
+    searchHymns();
+    return;
+  }
+
   displayHymns(allHymns);
 }
 
@@ -143,7 +154,7 @@ function showAllHymns() {
 }
 
 /* OPEN HYMN */
-function openHymn(number) {
+function openHymn(number, fromHistory) {
   const allHymns = getHymns();
   const hymn = allHymns.find(function (item) {
     return item.number === number;
@@ -152,6 +163,24 @@ function openHymn(number) {
   if (!hymn) {
     alert("❌ Hymn not found");
     return;
+  }
+
+  // v1.5: remember the list position (only when coming from the home screen)
+  // and record this hymn in the browser history, so the phone's back button
+  // returns to the list instead of closing the app. Moving between hymns
+  // replaces the entry, so back still goes straight to the list.
+  var fromHome = homeScreen.style.display !== "none";
+  if (fromHome) {
+    savedHomeScroll = window.scrollY || document.documentElement.scrollTop || 0;
+  }
+  if (!fromHistory) {
+    try {
+      if (fromHome) {
+        history.pushState({ view: "hymn", number: number }, "", "#hymn-" + number);
+      } else {
+        history.replaceState({ view: "hymn", number: number }, "", "#hymn-" + number);
+      }
+    } catch (e) { /* history unavailable — navigation still works */ }
   }
 
   // Stop any currently playing music
@@ -183,14 +212,38 @@ function openHymn(number) {
   window.scrollTo(0, 0);
 }
 
-/* BACK HOME */
-function goHome() {
+/* BACK HOME — the visible part of going back to the list */
+function showHomeScreen() {
   stopMusic();
   hymnScreen.style.display = "none";
   homeScreen.style.display = "block";
   refreshCurrentView();
-  window.scrollTo(0, 0);
+  // v1.5: return to where the user was in the list (the bottom bar sets
+  // savedHomeScroll to 0 first when it wants a fresh list at the top).
+  var y = savedHomeScroll || 0;
+  requestAnimationFrame(function () { window.scrollTo(0, y); });
 }
+
+function goHome() {
+  // v1.5: if this hymn was reached through the history entry we pushed,
+  // step back to the list entry — popstate does the actual switch.
+  if (history.state && history.state.view === "hymn") {
+    history.back();
+    return;
+  }
+  showHomeScreen();
+}
+
+// v1.5: phone back button / browser back — hymn → list; on the list the
+// back button behaves as normal (exits the app), because there is no hymn
+// entry left in the history.
+window.addEventListener("popstate", function (e) {
+  if (e.state && e.state.view === "hymn") {
+    openHymn(e.state.number, true);
+  } else {
+    showHomeScreen();
+  }
+});
 
 /* SEARCH */
 function searchHymns() {
@@ -271,7 +324,7 @@ function closeMenu() {
 
 /* CONTACT */
 function showContact() {
-  alert("📞 Dinka SDA Hymnal\n\nContact: Church Media Team\n📱 Version: 1.4 (Android)\n\nMay God bless you!");
+  alert("📞 Dinka SDA Hymnal\n\nContact: Church Media Team\n📱 Version: 1.5 (Android)\n\nMay God bless you!");
   closeMenu();
 }
 
@@ -337,8 +390,41 @@ document.addEventListener("click", function (e) {
   }
 });
 
+/* ========== v1.5 BOTTOM NAVIGATION + BACK TO TOP ========== */
+function navTo(mode) {
+  // Dark mode toggles in place, even while reading a hymn.
+  if (mode === "dark") { toggleDarkMode(); return; }
+  // From a hymn, go home first; a fresh list view starts at the top.
+  if (hymnScreen.style.display !== "none") {
+    savedHomeScroll = 0;
+    goHome();
+  }
+  if (mode === "all") showAllHymns();
+  else if (mode === "favorites") showFavorites();
+  else if (mode === "recent") showRecent();
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+var backToTopBtn = document.getElementById("backToTopBtn");
+function onHomeScroll() {
+  var y = window.scrollY || document.documentElement.scrollTop || 0;
+  var searchBar = document.getElementById("searchBar");
+  if (searchBar) {
+    // When the bar sticks to the top, make room for the fixed menu button.
+    searchBar.classList.toggle("stuck", searchBar.getBoundingClientRect().top <= 0 && y > 0);
+  }
+  if (backToTopBtn) {
+    var onHome = homeScreen.style.display !== "none";
+    backToTopBtn.classList.toggle("visible", onHome && y > 400);
+  }
+}
+window.addEventListener("scroll", onHomeScroll, { passive: true });
+
 /* ========== OFFLINE MIDI MUSIC PLAYER ========== */
-var APP_VERSION = '1.4';
+var APP_VERSION = '1.5';
 let midiPlayer = null;
 let midiAvailable = false;
 let midiPathCurrent = "";
@@ -616,6 +702,8 @@ function init() {
       }
     });
   }
+
+  onHomeScroll(); // v1.5: set the initial back-to-top / sticky-bar state
 
   console.log("✅ Dinka SDA Hymnal loaded | Hymns: " + allHymns.length);
 }

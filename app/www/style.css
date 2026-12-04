@@ -14,7 +14,7 @@ body {
 /* HOME SCREEN */
 #homeScreen {
   min-height: 100vh;
-  padding: 20px 16px 80px 16px;
+  padding: 20px 16px 100px 16px;
   background: #f5f7fa;
   transition: background 0.3s ease;
 }
@@ -220,7 +220,7 @@ button:active {
 /* HYMN DETAIL SCREEN */
 #hymnScreen {
   min-height: 100vh;
-  padding: 20px 20px 40px 20px;
+  padding: 20px 20px 100px 20px;
   background: #fafaf5;
   color: #1a1a2e;
 }
@@ -336,7 +336,7 @@ body.dark .side-menu {
 /* SMALL PHONES */
 @media (max-width: 480px) {
   #homeScreen {
-    padding: 16px 12px 80px 12px;
+    padding: 16px 12px 100px 12px;
   }
   
   h1 {
@@ -585,7 +585,11 @@ body.dark .progress-bar {
   }
 }
 /* ========== POLISHED AUDIO PLAYER STYLES ========== */
+/* v1.5: sticky positioning only — the player itself is unchanged */
 #audioPlayerContainer {
+  position: sticky;
+  top: 0;
+  z-index: 60;
   transition: all 0.3s ease;
   background: linear-gradient(135deg, #f0f4f0, #e8ece8);
   border-radius: 28px;
@@ -805,4 +809,116 @@ body.dark #volumeSlider {
   #volumeSlider {
     width: 100px;
   }
+}
+/* ========== v1.5 UI/UX + NAVIGATION ========== */
+
+/* Sticky search bar (home screen): jump + search stay at the top while
+   scrolling the 695-hymn list. Opaque background so cards slide under it. */
+.search-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #f5f7fa;
+  padding: 12px 0 4px;
+  transition: padding-left 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-bar.stuck {
+  /* Make room for the fixed round menu button at the top-left. */
+  padding-left: 60px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+body.dark .search-bar {
+  background: #121212;
+}
+
+/* Previous/Next row at the top of the hymn screen (v1.5). */
+#hymnScreen .hymn-nav-top {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 8px 0;
+}
+
+#hymnScreen .hymn-nav-top button {
+  flex: 1;
+  margin: 0;
+}
+
+/* Bottom navigation bar (v1.5): always visible, one tap to the main views. */
+#bottomNav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  background: #ffffff;
+  border-top: 1px solid #ddd;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.12);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+#bottomNav button {
+  flex: 1;
+  background: transparent;
+  color: #2e7d32;
+  border: none;
+  border-radius: 0;
+  padding: 10px 4px 8px;
+  margin: 0;
+  font-size: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: none;
+}
+
+#bottomNav button span {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#bottomNav button:active {
+  background: rgba(46, 125, 50, 0.1);
+  transform: none;
+}
+
+body.dark #bottomNav {
+  background: #1e1e1e;
+  border-top-color: #333;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.4);
+}
+
+body.dark #bottomNav button {
+  color: #81c784;
+}
+
+/* Back-to-top button (v1.5): appears on the home screen after scrolling. */
+#backToTopBtn {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  z-index: 150;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 50%;
+  background: #2e7d32;
+  color: #fff;
+  font-size: 22px;
+  padding: 0;
+  margin: 0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#backToTopBtn.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
 }
