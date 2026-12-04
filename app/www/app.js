@@ -20,6 +20,8 @@ let savedHomeScroll = 0;
 const homeScreen = document.getElementById("homeScreen");
 const hymnScreen = document.getElementById("hymnScreen");
 const prefaceScreen = document.getElementById("prefaceScreen");
+const acknowledgementsScreen = document.getElementById("acknowledgementsScreen");
+const disclaimerScreen = document.getElementById("disclaimerScreen");
 const hymnList = document.getElementById("hymnList");
 const sideMenu = document.getElementById("sideMenu");
 
@@ -218,6 +220,8 @@ function showHomeScreen() {
   stopMusic();
   hymnScreen.style.display = "none";
   prefaceScreen.style.display = "none"; // v1.7: also hide the Preface screen
+  acknowledgementsScreen.style.display = "none"; // v1.8
+  disclaimerScreen.style.display = "none"; // v1.8
   homeScreen.style.display = "block";
   refreshCurrentView();
   // v1.5: return to where the user was in the list (the bottom bar sets
@@ -228,9 +232,9 @@ function showHomeScreen() {
 
 function goHome() {
   // v1.7: if this view was reached through a history entry we pushed
-  // (a hymn, or the Preface), step back to the list entry — popstate
-  // does the actual switch.
-  if (history.state && (history.state.view === "hymn" || history.state.view === "preface")) {
+  // (a hymn, the Preface, Acknowledgements or the Disclaimer), step back
+  // to the list entry — popstate does the actual switch.
+  if (history.state && (history.state.view === "hymn" || history.state.view === "preface" || history.state.view === "acknowledgements" || history.state.view === "disclaimer")) {
     history.back();
     return;
   }
@@ -240,11 +244,16 @@ function goHome() {
 // v1.5: phone back button / browser back — hymn → list; on the list the
 // back button behaves as normal (exits the app), because there is no hymn
 // entry left in the history. v1.7: the Preface works the same way.
+// v1.8: Acknowledgements and Disclaimer work the same way.
 window.addEventListener("popstate", function (e) {
   if (e.state && e.state.view === "hymn") {
     openHymn(e.state.number, true);
   } else if (e.state && e.state.view === "preface") {
     showPreface(true);
+  } else if (e.state && e.state.view === "acknowledgements") {
+    showAcknowledgements(true);
+  } else if (e.state && e.state.view === "disclaimer") {
+    showDisclaimer(true);
   } else {
     showHomeScreen();
   }
@@ -256,10 +265,47 @@ window.addEventListener("popstate", function (e) {
 function showPreface(fromHistory) {
   homeScreen.style.display = "none";
   hymnScreen.style.display = "none";
+  acknowledgementsScreen.style.display = "none"; // v1.8
+  disclaimerScreen.style.display = "none"; // v1.8
   prefaceScreen.style.display = "block";
   if (!fromHistory) {
     try {
       history.pushState({ view: "preface" }, "", "#preface");
+    } catch (e) { /* history unavailable — navigation still works */ }
+  }
+  closeMenu();
+  window.scrollTo(0, 0);
+}
+
+/* ACKNOWLEDGEMENTS — v1.8: the translation team (16 names, approved)
+   and the audio source, on its own screen, reached from the side menu.
+   Same back navigation as the Preface. */
+function showAcknowledgements(fromHistory) {
+  homeScreen.style.display = "none";
+  hymnScreen.style.display = "none";
+  prefaceScreen.style.display = "none";
+  disclaimerScreen.style.display = "none";
+  acknowledgementsScreen.style.display = "block";
+  if (!fromHistory) {
+    try {
+      history.pushState({ view: "acknowledgements" }, "", "#acknowledgements");
+    } catch (e) { /* history unavailable — navigation still works */ }
+  }
+  closeMenu();
+  window.scrollTo(0, 0);
+}
+
+/* DISCLAIMER — v1.8: the approved disclaimer text on its own screen,
+   reached from the side menu. Same back navigation as the Preface. */
+function showDisclaimer(fromHistory) {
+  homeScreen.style.display = "none";
+  hymnScreen.style.display = "none";
+  prefaceScreen.style.display = "none";
+  acknowledgementsScreen.style.display = "none";
+  disclaimerScreen.style.display = "block";
+  if (!fromHistory) {
+    try {
+      history.pushState({ view: "disclaimer" }, "", "#disclaimer");
     } catch (e) { /* history unavailable — navigation still works */ }
   }
   closeMenu();
@@ -286,6 +332,9 @@ function setupNativeBackButton() {
       if (hymnScreen.style.display !== "none") { goHome(); return; }
       // v1.7: from the Preface, the back button returns to the hymn list.
       if (prefaceScreen.style.display !== "none") { goHome(); return; }
+      // v1.8: from Acknowledgements or the Disclaimer, same — back to the list.
+      if (acknowledgementsScreen.style.display !== "none") { goHome(); return; }
+      if (disclaimerScreen.style.display !== "none") { goHome(); return; }
       // On the list: exit the app (one press, no stale history entry).
       if (typeof cap.Plugins.App.exitApp === "function") cap.Plugins.App.exitApp();
     });
@@ -480,6 +529,13 @@ function navTo(mode) {
     savedHomeScroll = 0;
     goHome();
   }
+  // v1.8: the bottom nav is also visible on the Preface, Acknowledgements
+  // and Disclaimer screens — go home first there too, so the list shows
+  // instead of the info screen staying on top of it.
+  if (prefaceScreen.style.display !== "none" || acknowledgementsScreen.style.display !== "none" || disclaimerScreen.style.display !== "none") {
+    savedHomeScroll = 0;
+    goHome();
+  }
   if (mode === "all") showAllHymns();
   else if (mode === "favorites") showFavorites();
   else if (mode === "recent") showRecent();
@@ -505,7 +561,7 @@ function onHomeScroll() {
 window.addEventListener("scroll", onHomeScroll, { passive: true });
 
 /* ========== OFFLINE MIDI MUSIC PLAYER ========== */
-var APP_VERSION = '1.7';
+var APP_VERSION = '1.8';
 let midiPlayer = null;
 let midiAvailable = false;
 let midiPathCurrent = "";
