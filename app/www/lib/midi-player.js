@@ -170,6 +170,20 @@
     }
     return self.zoneBuffers[zoneIdx];
   };
+  // Decode every piano zone up front, so no note has to wait for its sound
+  // to be decoded after it was already supposed to play. On a phone the
+  // first decode of a zone can take a second or more, and a note whose
+  // release had already passed by the time its sound was ready came out
+  // silent (the player looked fine — progress moved — but nothing was
+  // heard). One bad zone must not block the rest.
+  PianoSampler.prototype.preloadAll = function () {
+    var self = this;
+    var jobs = [];
+    for (var i = 0; i < self.preset.zones.length; i++) {
+      jobs.push(self.getZoneBuffer(i).catch(function () { /* skip bad zone */ }));
+    }
+    return Promise.all(jobs);
+  };
   PianoSampler.prototype.playNote = function (when, pitch, duration, velocity) {
     var self = this;
     var found = self.findZone(pitch);
@@ -177,6 +191,14 @@
     var zone = found.zone;
     self.getZoneBuffer(found.index).then(function (buffer) {
       if (!self.voices) return; // sampler stopped/disposed
+      // Safety net for a slow first decode: if this note's scheduled time
+      // has already passed by the time its sound is ready, start it just
+      // ahead of now instead of in the past. Without this the note's
+      // release envelope had already decayed to silence before the sound
+      // even started. Future notes are untouched (startAt stays `when`).
+      var now = self.ctx.currentTime;
+      var startAt = Math.max(when, now + 0.02);
+      var endAt = Math.max(when + duration, startAt + 0.05);
       var source = self.ctx.createBufferSource();
       source.buffer = buffer;
       var rate = Math.pow(2, (pitch - zone.originalPitch / 100 +
@@ -191,14 +213,14 @@
       }
       var gain = self.ctx.createGain();
       var peak = Math.min(1, velocity) * 0.85;
-      gain.gain.setValueAtTime(0.0001, when);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.001, peak), when + 0.01);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.001, peak), startAt + 0.01);
       // Gentle release after the written note length.
-      gain.gain.setTargetAtTime(0.0001, when + duration, 0.12);
+      gain.gain.setTargetAtTime(0.0001, endAt, 0.12);
       source.connect(gain);
       gain.connect(self.master);
-      var stopAt = when + duration + 1.0;
-      try { source.start(when, 0); } catch (e) { return; }
+      var stopAt = endAt + 1.0;
+      try { source.start(startAt, 0); } catch (e) { return; }
       try { source.stop(stopAt); } catch (e) { /* already stopped */ }
       var voice = { source: source, gain: gain, stopAt: stopAt };
       self.voices.push(voice);
@@ -267,6 +289,14 @@
     this.song = parseMidi(arrayBuffer);
     this.position = 0;
     return this.song;
+  };
+  // Decode all piano sounds now (in the background) so pressing play later
+  // is instant. Safe to call before any user gesture: decoding works while
+  // the audio context is still suspended; play() resumes it.
+  MidiPlayer.prototype.preload = function () {
+    this._ensureContext();
+    if (!this.sampler) return Promise.resolve();
+    return this.sampler.preloadAll();
   };
   MidiPlayer.prototype.getDuration = function () {
     return this.song ? this.song.duration : 0;
