@@ -1,0 +1,12 @@
+{
+  "appId": "com.niletech.dinkahymnal",
+  "appName": "Dinka SDA Hymnal",
+  "webDir": "www",
+  "backgroundColor": "#1b5e20",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
