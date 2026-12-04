@@ -1093,7 +1093,85 @@ body.dark .contact-close {
   }
 }
 
-/* ========== v1.7 PREFACE SCREEN ========== */
+/* ========== v1.8 ACKNOWLEDGEMENTS + DISCLAIMER SCREENS ========== */
+/* Same card as the Preface (green theme, light/dark), plus the numbered
+   translator list, the Dinka subtitle line and the contact links. */
+#acknowledgementsScreen, #disclaimerScreen {
+  min-height: 100vh;
+  padding: 20px 20px 100px 20px;
+  background: #fafaf5;
+  color: #1a1a2e;
+}
+
+/* Same small arrow as the hymn screen back button. */
+#acknowledgementsScreen > button:first-child,
+#disclaimerScreen > button:first-child {
+  background: transparent;
+  color: #555;
+  font-size: 26px;
+  padding: 4px 10px;
+  margin: 0 0 4px 0;
+  border-radius: 50%;
+  box-shadow: none;
+  width: auto;
+  min-width: 0;
+}
+
+body.dark #acknowledgementsScreen > button:first-child,
+body.dark #disclaimerScreen > button:first-child {
+  color: #aaa;
+}
+
+/* Links inside the info cards (tap-to-call / tap-to-email). */
+.preface-card a {
+  color: #2e7d32;
+}
+
+body.dark .preface-card a {
+  color: #81c784;
+}
+
+.ack-heading {
+  font-weight: 700;
+}
+
+.ack-dinka {
+  font-weight: 700;
+  text-align: center;
+  color: #1b5e20;
+}
+
+.ack-names {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #2a2a3e;
+  margin: 14px 0;
+  padding-left: 28px;
+}
+
+.ack-blessing {
+  font-style: italic;
+  text-align: center;
+  color: #1b5e20;
+}
+
+body.dark #acknowledgementsScreen,
+body.dark #disclaimerScreen {
+  background: #121212;
+  color: #e0e0e0;
+}
+
+body.dark .ack-dinka {
+  color: #81c784;
+}
+
+body.dark .ack-names {
+  color: #d0d0d0;
+}
+
+body.dark .ack-blessing {
+  color: #81c784;
+}
 /* A readable, warm page for the approved preface text: a card on the
    green theme, the verse set apart in italics, the signature at the end. */
 #prefaceScreen {
