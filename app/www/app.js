@@ -271,7 +271,7 @@ function closeMenu() {
 
 /* CONTACT */
 function showContact() {
-  alert("📞 Dinka SDA Hymnal\n\nContact: Church Media Team\n📱 Version: 3.0 (Android)\n\nMay God bless you!");
+  alert("📞 Dinka SDA Hymnal\n\nContact: Church Media Team\n📱 Version: 1.2 (Android)\n\nMay God bless you!");
   closeMenu();
 }
 
@@ -338,10 +338,35 @@ document.addEventListener("click", function (e) {
 });
 
 /* ========== OFFLINE MIDI MUSIC PLAYER ========== */
+var APP_VERSION = '1.2';
 let midiPlayer = null;
 let midiAvailable = false;
 let midiPathCurrent = "";
 let midiLoadToken = 0;
+let lastAudioError = '';
+
+// One-line sound diagnostics shown under the player (version, audio state,
+// piano sounds decoded x/20, notes, last error). Lets the user report exactly
+// what their phone is doing instead of guessing.
+function updateAudioDiag(note) {
+  var diag = document.getElementById('audioDiag');
+  if (!diag) return;
+  var parts = ['v' + APP_VERSION];
+  try {
+    if (midiPlayer) {
+      parts.push('Audio: ' + midiPlayer.getAudioState());
+      parts.push('Piano: ' + midiPlayer.getDecodedZones() + '/' + midiPlayer.getTotalZones());
+      var failed = midiPlayer.getFailedZones();
+      if (failed > 0) parts.push('Failed: ' + failed);
+      if (midiPlayer.song) parts.push('Notes: ' + midiPlayer.song.notes.length);
+    } else {
+      parts.push('Audio: not started');
+    }
+  } catch (e) { parts.push('Audio: error'); }
+  if (lastAudioError) parts.push('⚠️ ' + lastAudioError);
+  if (note) parts.push(note);
+  diag.textContent = parts.join(' • ');
+}
 
 function formatTime(seconds) {
   if (isNaN(seconds)) return '0:00';
@@ -420,8 +445,25 @@ function initMidiPlayer(midiSrc) {
         try {
           player.play();
         } catch (e) {
+          lastAudioError = 'Could not start music: ' + (e && e.message);
           if (statusText) statusText.textContent = '⚠️ Could not start music on this device';
         }
+      }
+      updateAudioDiag();
+    };
+  }
+
+  // Test sound button (plain beep, no piano samples)
+  var testSoundBtn = document.getElementById('testSoundBtn');
+  if (testSoundBtn) {
+    testSoundBtn.onclick = function () {
+      try {
+        var p = getMidiPlayer();
+        p.testSound();
+        updateAudioDiag('Test beep played — did you hear it?');
+      } catch (e) {
+        lastAudioError = 'Test sound failed: ' + (e && e.message);
+        updateAudioDiag();
       }
     };
   }
@@ -488,27 +530,40 @@ function initMidiPlayer(midiSrc) {
       if (statusText) statusText.textContent = '🎹 Loading piano sound…';
       if (durationSpan) durationSpan.textContent = formatTime(song.duration);
       var playerForPreload = player;
+      // Show real load progress (x/20) so a slow or stuck load is visible.
+      var preloadTimer = setInterval(function () {
+        if (token !== midiLoadToken) { clearInterval(preloadTimer); return; }
+        var done = 0, total = 0;
+        try { done = playerForPreload.getDecodedZones(); total = playerForPreload.getTotalZones(); } catch (e) {}
+        if (statusText && total > 0) statusText.textContent = '🎹 Loading piano sound… ' + done + '/' + total;
+        updateAudioDiag();
+      }, 250);
       var showReady = function () {
+        clearInterval(preloadTimer);
         if (token !== midiLoadToken) return; // user moved to another hymn
         midiAvailable = true;
         if (statusText) statusText.textContent = '🎵 Piano music ready — plays offline';
         if (statusMsg) statusMsg.classList.add('success');
         if (playPauseBtn) playPauseBtn.disabled = false;
         if (downloadBtn) downloadBtn.disabled = false;
+        updateAudioDiag();
       };
       try {
         playerForPreload.preload().then(showReady, showReady);
       } catch (e) {
+        lastAudioError = 'Piano load failed: ' + (e && e.message);
         showReady(); // preload is a warm-up only; play still works
       }
     })
-    .catch(function () {
+    .catch(function (e) {
       if (token !== midiLoadToken) return;
       midiAvailable = false;
+      lastAudioError = 'Music file problem: ' + (e && e.message);
       if (statusText) statusText.textContent = '🎵 Music not yet available for this hymn';
       if (statusMsg) statusMsg.classList.remove('success');
       if (playPauseBtn) playPauseBtn.disabled = true;
       if (downloadBtn) downloadBtn.disabled = true;
+      updateAudioDiag();
     });
 }
 
