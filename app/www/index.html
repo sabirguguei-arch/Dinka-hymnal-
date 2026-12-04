@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="theme-color" content="#2e7d32">
+  <title>Dinka SDA Hymnal | South Sudan</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Additional inline styles for better Android WebView performance */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f7fa;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #2e7d32;
+      font-size: 18px;
+    }
+    
+    #homeScreen, #hymnScreen {
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    button, .hymn-card, .menuItem {
+      cursor: pointer;
+      user-select: none;
+    }
+    
+    input, select, textarea {
+      font-size: 16px;
+    }
+    
+    .menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+      display: none;
+    }
+    
+    .menu-overlay.active {
+      display: block;
+    }
+    
+    /* ========== POLISHED AUDIO PLAYER STYLES ========== */
+    #audioPlayerContainer {
+      transition: all 0.3s ease;
+      background: linear-gradient(135deg, #f0f4f0, #e8ece8);
+      border-radius: 28px;
+      padding: 20px;
+      margin: 20px 0;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      animation: fadeIn 0.3s ease;
+    }
+    
+    #playPauseBtn {
+      background: linear-gradient(135deg, #2e7d32, #1b5e20);
+      border: none;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin: 0;
+    }
+    
+    #playPauseBtn:hover:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(46, 125, 50, 0.4);
+    }
+    
+    #playPauseBtn:active {
+      transform: scale(0.95);
+    }
+    
+    #playPauseBtn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    #downloadAudioBtn {
+      background: #555;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    
+    #downloadAudioBtn:hover:not(:disabled) {
+      transform: scale(1.05);
+      background: #2e7d32;
+    }
+    
+    #downloadAudioBtn:active {
+      transform: scale(0.95);
+    }
+    
+    #downloadAudioBtn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .progress-bar-container {
+      flex: 1;
+      min-width: 200px;
+    }
+    
+    .time-display {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #555;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #ddd;
+      border-radius: 10px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    
+    .progress-bar:hover {
+      height: 8px;
+    }
+    
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #2e7d32, #4caf50);
+      border-radius: 10px;
+      transition: width 0.05s linear;
+    }
+    
+    .volume-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    
+    .volume-icon {
+      font-size: 14px;
+      color: #555;
+    }
+    
+    #volumeSlider {
+      width: 120px;
+      height: 4px;
+      -webkit-appearance: none;
+      background: #ddd;
+      border-radius: 2px;
+      outline: none;
+      margin: 0;
+    }
+    
+    #volumeSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #2e7d32;
+      cursor: pointer;
+    }
+    
+    .volume-percent {
+      font-size: 12px;
+      color: #555;
+      min-width: 40px;
+    }
+    
+    /* Audio Status Message */
+    .audio-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #fff3e0;
+      border-left: 4px solid #e6a017;
+      padding: 10px 16px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #8b6914;
+    }
+    
+    .audio-status.success {
+      border-left-color: #2e7d32;
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+    
+    .status-icon {
+      font-size: 16px;
+    }
+    
+    .status-text {
+      flex: 1;
+    }
+    
+    /* Dark mode support */
+    body.dark #audioPlayerContainer {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+    }
+    
+    body.dark .audio-status {
+      background: #2a2a1a;
+      color: #d4a017;
+      border-left-color: #d4a017;
+    }
+    
+    body.dark .audio-status.success {
+      border-left-color: #4caf50;
+      background: #1a2a1a;
+      color: #4caf50;
+    }
+    
+    body.dark .time-display {
+      color: #aaa;
+    }
+    
+    body.dark .progress-bar {
+      background: #333;
+    }
+    
+    body.dark .volume-icon,
+    body.dark .volume-percent {
+      color: #aaa;
+    }
+    
+    body.dark #volumeSlider {
+      background: #333;
+    }
+    
+    @media (max-width: 480px) {
+      #playPauseBtn {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+      }
+      
+      #downloadAudioBtn {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+      }
+      
+      .progress-bar-container {
+        min-width: 150px;
+      }
+      
+      #volumeSlider {
+        width: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HOME SCREEN -->
+  <div id="homeScreen">
+    <button class="menuBtn" onclick="openMenu()" aria-label="Menu">☰</button>
+
+    <div id="sideMenu" class="side-menu">
+      <button class="menuItem" onclick="showAllHymns()">📖 All Hymns</button>
+      <button class="menuItem" onclick="showFavorites()">❤️ Favorites</button>
+      <button class="menuItem" onclick="showRecent()">🕘 Recently Viewed</button>
+      <button class="menuItem" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+      <button class="menuItem" onclick="showContact()">📞 Contact</button>
+      <button class="menuItem" onclick="showHelp()">❓ Help Center</button>
+    </div>
+
+    <h1>🎵 Dinka SDA Hymnal</h1>
+    <p style="text-align:center; color:#555; margin-top:-8px; font-size:14px;">695 hymns · Words &amp; music · Works fully offline</p>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+      <input type="number" id="jumpInput" placeholder="Go to hymn #" style="flex: 1;">
+      <button onclick="jumpToHymn()">Go</button>
+    </div>
+
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="🔍 Search hymn by title or number..."
+      onkeyup="searchHymns()"
+    >
+
+    <div id="hymnList">
+      <div class="loading">📖 Loading hymns...</div>
+    </div>
+  </div>
+
+  <!-- HYMN DETAIL SCREEN -->
+  <div id="hymnScreen" style="display:none;">
+    <button onclick="goHome()" id="backToHomeBtn">← Back to Hymns</button>
+
+    <!-- POLISHED AUDIO PLAYER SECTION -->
+    <div id="audioPlayerContainer" style="display: none;">
+      
+      <!-- Status Message -->
+      <div id="audioStatusMsg" class="audio-status">
+        <span class="status-icon">🎵</span>
+        <span id="audioStatusText" class="status-text">Loading music…</span>
+      </div>
+
+      <!-- Music is offline MIDI, played by lib/midi-player.js (bundled piano) -->
+
+      <!-- Player Controls -->
+      <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;">
+        
+        <!-- Play/Pause Button -->
+        <button id="playPauseBtn">▶</button>
+
+        <!-- Progress Section -->
+        <div class="progress-bar-container">
+          <div class="time-display">
+            <span id="currentTime">0:00</span>
+            <span id="durationTime">0:00</span>
+          </div>
+          <div id="progressBar" class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Download Button -->
+        <button id="downloadAudioBtn" title="Download the MIDI file">⬇</button>
+      </div>
+
+      <!-- Volume Control -->
+      <div class="volume-control">
+        <span class="volume-icon">🔊</span>
+        <input type="range" id="volumeSlider" min="0" max="100" value="80">
+        <span id="volumePercent" class="volume-percent">80%</span>
+      </div>
+    </div>
+
+    <h2 id="hymnNumber"></h2>
+    <h3 id="hymnTitle"></h3>
+
+    <pre id="hymnLyrics"></pre>
+
+    <div style="display: flex; gap: 12px; justify-content: center; margin-top: 24px;">
+      <button onclick="previousHymn()" style="flex: 1;">← Previous</button>
+      <button onclick="nextHymn()" style="flex: 1;">Next →</button>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px; padding: 16px;">
+      <button onclick="goHome()" style="background:#555; padding:10px 24px;">🏠 Home</button>
+    </div>
+  </div>
+
+  <script src="lib/piano-fluidr3.js"></script>
+  <script src="lib/midi-player.js"></script>
+  <script src="hymn.js"></script>
+  <script src="app.js"></script>
+  
+  <script>
+    // Safety check - if hymns didn't load
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        if (typeof hymns === 'undefined' || (typeof hymns !== 'undefined' && hymns.length === 0)) {
+          console.log('Waiting for hymns to load...');
+          const hymnDiv = document.getElementById('hymnList');
+          if (hymnDiv && hymnDiv.innerHTML.includes('Loading')) {
+            hymnDiv.innerHTML = '<div style="text-align:center; padding:30px; background:#fff3e0; border-radius:20px;"><h3>⚠️ Loading hymns...</h3><p>If this persists, check that hymn.js exists next to index.html.</p></div>';
+          }
+        } else if (typeof hymns !== 'undefined' && hymns.length > 0) {
+          console.log('Hymns loaded successfully:', hymns.length);
+          if (typeof displayHymns === 'function') {
+            displayHymns(hymns);
+          }
+        }
+      }, 500);
+    });
+  </script>
+</body>
+</html>
