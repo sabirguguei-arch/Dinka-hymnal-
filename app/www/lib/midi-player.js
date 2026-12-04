@@ -262,6 +262,8 @@
     this._playStartCtxTime = 0;
     this._playStartPosition = 0;
     this._timer = null;
+    this._nextNoteIndex = 0;
+    this._lookahead = 2.0;
     this._preset = options.preset || null;
   }
   MidiPlayer.prototype._ensureContext = function () {
@@ -271,23 +273,23 @@
     this.ctx = new AC();
     this.master = this.ctx.createGain();
     this.master.gain.value = this.volume;
-    // Near-brickwall limiter: dense hymns (many simultaneous notes) can push
-    // the summed signal well past 1.0 and clip at the output. The compressor
-    // tames peaks without changing the volume control.
-    var comp = this.ctx.createDynamicsCompressor();
-    comp.threshold.value = -20;
-    comp.knee.value = 3;
-    comp.ratio.value = 12;
-    comp.attack.value = 0.003;
-    comp.release.value = 0.25;
-    this.master.connect(comp);
-    comp.connect(this.ctx.destination);
-    // Level meter tap: lets the diagnostics show whether the piano is
-    // actually producing signal (does not change the sound path).
-    this.analyser = this.ctx.createAnalyser();
-    this.analyser.fftSize = 2048;
-    this.master.connect(this.analyser);
-    this._levelData = new Float32Array(this.analyser.fftSize);
+    // Soft-clip limiter: dense hymns (many simultaneous notes) can push the
+    // summed signal well past 1.0. A WaveShaper with a gentle tanh curve
+    // rounds peaks off instead of ducking the whole mix the way a compressor
+    // does, so quiet passages stay audible and loud ones never hard-clip.
+    // (v1.3 used a DynamicsCompressor here; on this phone it squashed the
+    // busy middle of hymns down to silence, and the AnalyserNode tap added
+    // in v1.3 silenced even the test beep, so both are gone.)
+    var shaper = this.ctx.createWaveShaper();
+    var curve = new Float32Array(1024);
+    for (var i = 0; i < 1024; i++) {
+      var x = i / 512 - 1;
+      curve[i] = Math.tanh(1.5 * x) / Math.tanh(1.5);
+    }
+    shaper.curve = curve;
+    shaper.oversample = '2x';
+    this.master.connect(shaper);
+    shaper.connect(this.ctx.destination);
     if (!this._preset) {
       if (typeof _tone_0000_FluidR3_GM_sf2_file === 'undefined') {
         throw new Error('Piano sound data is missing');
@@ -296,16 +298,9 @@
     }
     this.sampler = new PianoSampler(this.ctx, this._preset, this.master);
   };
-  // Live output level (0 = silence) measured at the master output.
-  MidiPlayer.prototype.getLevel = function () {
-    if (!this.analyser || !this._levelData) return 0;
-    this.analyser.getFloatTimeDomainData(this._levelData);
-    var peak = 0;
-    for (var i = 0; i < this._levelData.length; i++) {
-      var a = Math.abs(this._levelData[i]);
-      if (a > peak) peak = a;
-    }
-    return peak;
+  // How many piano notes are sounding right now (diagnostics).
+  MidiPlayer.prototype.getActiveVoices = function () {
+    return this.sampler ? this.sampler.voices.length : 0;
   };
   MidiPlayer.prototype.load = function (arrayBuffer) {
     this.stop();
@@ -368,22 +363,44 @@
     }
     return this.position;
   };
-  MidiPlayer.prototype._scheduleFrom = function (position) {
+  // Point the scheduler at the first note that has not ended yet at the
+  // current position (notes are sorted by start time).
+  MidiPlayer.prototype._resetNextNoteIndex = function () {
+    this._nextNoteIndex = 0;
+    if (!this.song) return;
+    var notes = this.song.notes;
+    while (this._nextNoteIndex < notes.length &&
+      notes[this._nextNoteIndex].when + notes[this._nextNoteIndex].duration < this.position) {
+      this._nextNoteIndex++;
+    }
+  };
+  // Lookahead scheduler: schedule only the notes starting in the next few
+  // seconds, a little at a time as playback advances. The old code scheduled
+  // all ~3000 notes the instant play was pressed, which overwhelmed the
+  // phone (and, on some devices, only the last few notes ever sounded).
+  MidiPlayer.prototype._scheduleAhead = function () {
     var self = this;
-    if (!self.song || !self.sampler) return;
-    var base = self.ctx.currentTime + 0.06;
-    self.song.notes.forEach(function (n) {
-      if (n.when + n.duration < position) return;
-      var when = base + Math.max(0, n.when - position);
-      var dur = n.when + n.duration - Math.max(n.when, position);
-      self.sampler.playNote(when, n.pitch, Math.min(4, Math.max(0.05, dur)), n.velocity);
-    });
+    if (!self.song || !self.sampler || !self.playing) return;
+    var pos = self.getPosition();
+    var horizon = pos + self._lookahead;
+    var notes = self.song.notes;
+    while (self._nextNoteIndex < notes.length) {
+      var n = notes[self._nextNoteIndex];
+      if (n.when >= horizon) break;
+      if (n.when + n.duration >= pos) {
+        var when = self._playStartCtxTime + (n.when - self._playStartPosition);
+        var dur = n.when + n.duration - Math.max(n.when, pos);
+        self.sampler.playNote(when, n.pitch, Math.min(4, Math.max(0.05, dur)), n.velocity);
+      }
+      self._nextNoteIndex++;
+    }
   };
   MidiPlayer.prototype._startTimer = function () {
     var self = this;
     self._stopTimer();
     self._timer = setInterval(function () {
       var pos = self.getPosition();
+      self._scheduleAhead();
       self.onprogress(pos, self.getDuration());
       if (pos >= self.getDuration() && self.getDuration() > 0) {
         self._finish();
@@ -412,7 +429,8 @@
     if (this.position >= this.getDuration()) this.position = 0;
     this._playStartPosition = this.position;
     this._playStartCtxTime = this.ctx.currentTime + 0.06;
-    this._scheduleFrom(this.position);
+    this._resetNextNoteIndex();
+    this._scheduleAhead();
     this.playing = true;
     this._startTimer();
     this.onstate(true);
@@ -441,10 +459,11 @@
     if (this.sampler) this.sampler.stopAll();
     this._stopTimer();
     this.position = Math.max(0, Math.min(this.getDuration(), seconds));
+    this._resetNextNoteIndex();
     if (wasPlaying) {
       this._playStartPosition = this.position;
       this._playStartCtxTime = this.ctx.currentTime + 0.06;
-      this._scheduleFrom(this.position);
+      this._scheduleAhead();
       this._startTimer();
     }
     this.onprogress(this.position, this.getDuration());

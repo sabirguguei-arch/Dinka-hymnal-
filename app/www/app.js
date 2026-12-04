@@ -271,7 +271,7 @@ function closeMenu() {
 
 /* CONTACT */
 function showContact() {
-  alert("📞 Dinka SDA Hymnal\n\nContact: Church Media Team\n📱 Version: 1.3 (Android)\n\nMay God bless you!");
+  alert("📞 Dinka SDA Hymnal\n\nContact: Church Media Team\n📱 Version: 1.4 (Android)\n\nMay God bless you!");
   closeMenu();
 }
 
@@ -338,7 +338,7 @@ document.addEventListener("click", function (e) {
 });
 
 /* ========== OFFLINE MIDI MUSIC PLAYER ========== */
-var APP_VERSION = '1.3';
+var APP_VERSION = '1.4';
 let midiPlayer = null;
 let midiAvailable = false;
 let midiPathCurrent = "";
@@ -359,8 +359,8 @@ function updateAudioDiag(note) {
       var failed = midiPlayer.getFailedZones();
       if (failed > 0) parts.push('Failed: ' + failed);
       if (midiPlayer.song) parts.push('Notes: ' + midiPlayer.song.notes.length);
-      // Live level: 0.00 while the piano is silent, above 0 while it sounds.
-      parts.push('Level: ' + midiPlayer.getLevel().toFixed(2));
+      // How many piano notes are sounding right now.
+      parts.push('Voices: ' + midiPlayer.getActiveVoices());
     } else {
       parts.push('Audio: not started');
     }
