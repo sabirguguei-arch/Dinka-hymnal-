@@ -182,6 +182,8 @@
     <div id="sideMenu" class="side-menu">
       <button class="menuItem" onclick="showAllHymns()">📖 All Hymns</button>
       <button class="menuItem" onclick="showPreface()">📜 Preface</button>
+      <button class="menuItem" onclick="showAcknowledgements()">🙏 Acknowledgements</button>
+      <button class="menuItem" onclick="showDisclaimer()">⚖️ Disclaimer</button>
       <button class="menuItem" onclick="showFavorites()">❤️ Favorites</button>
       <button class="menuItem" onclick="showRecent()">🕘 Recently Viewed</button>
       <button class="menuItem" id="darkMenuItem" onclick="toggleDarkMode()">🌙 Dark Mode</button>
@@ -192,7 +194,7 @@
     <!-- v1.7: header with a music-note icon before the title and an open-book icon after it -->
     <h1><svg class="title-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg><span>Dinka SDA Hymnal</span><svg class="title-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.15 1 5v14c1.11.35 2.33.5 3.5.5 1.95 0 4.05-.4 5.5-1.5 1.45 1.1 3.55 1.5 5.5 1.5 1.17 0 2.39-.15 3.5-.5V5z"/></svg></h1>
     <p style="text-align:center; color:#555; margin-top:-8px; font-size:14px;">695 hymns · Words &amp; music · Works fully offline</p>
-    <p style="text-align:center; color:#999; margin-top:-6px; font-size:12px;">App version 1.7</p>
+    <p style="text-align:center; color:#999; margin-top:-6px; font-size:12px;">App version 1.8</p>
 
     <!-- v1.5: sticky search bar — jump + search stay reachable while scrolling -->
     <div id="searchBar" class="search-bar">
@@ -271,6 +273,57 @@
     </div>
   </div>
 
+  <!-- v1.8 ACKNOWLEDGEMENTS SCREEN — the translation team (16 names, as
+       approved) and the audio source. The back arrow (and the phone back
+       button) return to the hymn list, like the Preface. The translation
+       team's contact (0921010719 / sdathuongjang@gmail.com) is different
+       from the Divine Love Team contact — do not mix them up. -->
+  <div id="acknowledgementsScreen" style="display:none;">
+    <button onclick="goHome()" aria-label="Back to hymns">←</button>
+
+    <div class="preface-card">
+      <h2 class="preface-title">Acknowledgements</h2>
+      <p>We thank God for the team who devoted their time to translating these beloved hymns into our lovely Dinka language, so that we can praise Him in the language of our hearts.</p>
+      <p class="ack-heading">Names of the members who were/are voluntarily involved in this work of translation:</p>
+      <p class="ack-dinka">Rin e kɔc ëke /kua ci röt gaam ë lon ë wër ëyicic</p>
+      <ol class="ack-names">
+        <li>Achol Deng Ayual</li>
+        <li>Aluong Dau Aguer</li>
+        <li>Angelo Mathuc Achuil</li>
+        <li>Anthony Bol Kon</li>
+        <li>Ayuen Magook Garang</li>
+        <li>Bioor Jok Lieet</li>
+        <li>John Dhieu Panchol</li>
+        <li>Francis Dhieu Mangar</li>
+        <li>Dongrin Gum Majak</li>
+        <li>Gai Yaak Kur</li>
+        <li>Mark Akuien Juac</li>
+        <li>Matiop Manyiel Awuook</li>
+        <li>Peter Majak Deng Jok</li>
+        <li>Ruben Mawut Tit</li>
+        <li>Jacob Thon Dhiei</li>
+        <li>John Thon Mading Awur</li>
+      </ol>
+      <p>For any support, question or comment, kindly contact us on <a href="tel:0921010719">0921010719</a> or through <a href="mailto:sdathuongjang@gmail.com">sdathuongjang@gmail.com</a></p>
+      <p>We also acknowledge the source of the piano music: the SDA Hymnal music collection (MIDI) by Maurice John, which allows every hymn in this app to be heard and learned.</p>
+      <p class="ack-blessing">May God bless everyone who gave their time and gifts to this work.</p>
+    </div>
+  </div>
+
+  <!-- v1.8 DISCLAIMER SCREEN — approved text. Same back navigation as
+       the Preface. -->
+  <div id="disclaimerScreen" style="display:none;">
+    <button onclick="goHome()" aria-label="Back to hymns">←</button>
+
+    <div class="preface-card">
+      <h2 class="preface-title">Disclaimer</h2>
+      <p>This app was made independently by Divine Love Team. It is not an official app of the Seventh-day Adventist Church, and it is not endorsed by the Church.</p>
+      <p>The hymns in this app are from the Seventh-day Adventist Hymnal, translated into Dinka. The piano music is provided so that the hymns can be learned and sung in worship. This app is offered free for personal use and worship, and it is not sold for profit.</p>
+      <p>All hymns and music remain the property of their respective owners. If you own the rights to any content in this app and have a concern, please contact us and we will address it.</p>
+      <p class="preface-sign">Divine Love Team<br><a href="tel:0922574566">0922574566</a><br><a href="mailto:sabirguguei@gmail.com">sabirguguei@gmail.com</a></p>
+    </div>
+  </div>
+
   <!-- v1.5: bottom navigation bar + back-to-top button (before the scripts,
        so app.js can find them when it runs) -->
   <nav id="bottomNav" aria-label="Main navigation">
@@ -301,7 +354,7 @@
         <span class="contact-row-icon">✉️</span>
         <span class="contact-row-text"><span class="contact-row-label">Email</span><span class="contact-row-value">sabirguguei@gmail.com</span></span>
       </a>
-      <p class="contact-version">Version 1.7 (Android)</p>
+      <p class="contact-version">Version 1.8 (Android)</p>
       <p class="contact-blessing">May God bless you!</p>
     </div>
   </div>
